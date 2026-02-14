@@ -1,0 +1,70 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ========================================= MODELS =========================================
+model User {
+  userId    Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  tasks     Task[]
+}
+
+model Task {
+  task_id           Int      @id @default(autoincrement())
+  userId            Int
+  user              User?    @relation(fields: [userId], references: [userId])
+  status            String
+  duedate           DateTime
+  title             String
+  actual_minutes    Int
+  description       String
+  priority          Int
+  estimated_minutes Int
+  updated_at        DateTime @updatedAt
+  created_at        DateTime @default(now())
+  notes             Notes[]
+}
+
+model Notes {
+  id      Int   @id @default(autoincrement())
+  task_id Int?
+  task    Task? @relation(fields: [task_id], references: [task_id])
+
+  title      String
+  content    String
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+}
+
+model ActivityLog {
+  id          Int      @id @default(autoincrement())
+  entity_type String
+  entity_id   Int
+  action      String
+  timestamp   DateTime @default(now())
+  metadata    Json?
+}
+
+model PerformanceRule {
+  id          Int      @id @default(autoincrement())
+  metric_type String
+  operator    String
+  threshold   Int
+  action      String
+  is_active   Boolean  @default(true)
+  created_at  DateTime @default(now())
+}
+
