@@ -11,6 +11,14 @@ app.use(express.json());
 app.use('/api', routes);
 app.use('/api/auth', authRoutes);
 
+// block for handling the error messages
+app.use((err,req,res,next) => {
+  res.status(err.statusCode || 500).json({
+    success: false,
+    message: err.message || "Internal Server Error"
+  })
+})
+
 app.get('/', (req, res) => {
   res.send('Express server is running');
 });

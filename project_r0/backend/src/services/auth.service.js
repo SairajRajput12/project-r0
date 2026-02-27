@@ -5,7 +5,9 @@ const register = async (userData) => {
     console.log(userData); 
     const existing = await userRepository.findByEmail(userData.email);
     if(existing){
-        throw new Error('Email already in use'); 
+        const err = new Error('Email already in use');
+        err.statusCode = 400;
+        throw err; 
     }
 
     const hashedPassword = await bcrypt.hash(userData.password, 10);
