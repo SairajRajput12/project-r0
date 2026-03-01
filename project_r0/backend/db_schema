@@ -54,3 +54,36 @@ model PerformanceRule {
   created_at  DateTime @default(now())
 }
 
+// backen each layer responsibility 
+// app.js 
+  // -> creates express app .
+  // -> registers routes 
+  // -> registers middlewares 
+  // -> exports app. 
+
+// server.js 
+  // starts server 
+  // connects to database 
+
+// routes.js 
+  // defines enpoints 
+
+// controllers.js
+  // handles request and response logic
+
+// services 
+  // contains reusable functions for database operations, external API calls, etc.
+
+// events: 
+  // used as a event emiiter 
+
+// middlewares:   
+//  // authentication, error handling, logging, etc.
+
+// utils: 
+  // utility functions, constants, etc.
+
+// constants: 
+  // constant values used across the application.
+
+  
