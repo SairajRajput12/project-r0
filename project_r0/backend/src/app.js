@@ -1,14 +1,12 @@
 import express from 'express';
 import cors from 'cors';
-import routes from './routes/test-db.routes.js';
-import authRoutes from './routes/auth.routes.js';
-
+import authRoutes from './modules/auth/auth.routes.js'; 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
 
-app.use('/api', routes);
+// using the auth routes
 app.use('/api/auth', authRoutes);
 
 // block for handling the error messages
