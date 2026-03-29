@@ -1,25 +1,38 @@
-// A more robust validator that returns { isValid: boolean, error: string | null }
+import constants from '../constants/enums.js';
+import bcrypt from 'bcrypt'; 
+import crypto from 'crypto'; 
+
+export const generateRecoveryKey = () => {
+    return crypto.randomBytes(32).toString('hex'); 
+}
+
+export const createHash = async (password) => {
+    return await bcrypt.hash(password, 10);
+}
+
 const validator = (fieldName, data, min, max, regex) => {
-    const value = String(data || "").trim(); // Safe handling for non-strings
+    const value = String(data || "").trim();
 
     if (!value) return `${fieldName} is required`;
     if (value.length < min) return `${fieldName} must be at least ${min} characters`;
     if (value.length > max) return `${fieldName} cannot exceed ${max} characters`    
     if (regex && !regex.test(value)) return `Invalid ${fieldName} format`;
 
-    return null; // Success
+    return null; 
 };
+
+
 
 export const validateData = (data, type) => {
     switch (type) {
         case 'userId':
-            return validator('User ID', data, 3, 10, /^[a-zA-Z0-9]+$/); 
+            return validator('User ID', data, 3, 10,constants.USER_ID_REGEX); 
         case 'noteContent':
             return validator('Note', data, 1, 500);
         case 'password': 
             return validator('password',data,0,6); 
         case 'email': 
-            return validator('email',data,3,50,/^[^\s@]+@[^\s@]+\.[^\s@]+$/);
+            return validator('email',data,3,50,constants.EMAIL_REGEX);
         default:
             return null;
     }
