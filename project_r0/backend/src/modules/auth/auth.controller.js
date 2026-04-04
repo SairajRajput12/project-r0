@@ -1,9 +1,9 @@
-import authService from './auth.service.js'; 
+import registerService from './auth.service.js'; 
 
 
 const registerController = async (req,res,next) => {
     try{
-        const user = await authService.registerService(req.body); 
+        const user = await registerService(req.body); 
         res.status(201).json({
             success: true,
             message: "User registered successfully",
