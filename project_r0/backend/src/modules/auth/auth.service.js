@@ -1,24 +1,19 @@
 import userRepository from './user.repository.js'; 
 import {validateData,createHash,generateRecoveryKey} from '../../shared/utils/utils.js';
 import bcrypt from 'bcrypt'; 
+import jwt from 'jsonwebtoken'; 
 
 function validateUserData(userData){
     const {email,password,name} = userData; 
     if(!email || !password || !name){
         return {valid: false, error: "Email, password and name are required"};
     }
-    console.log(validateData(email,'email')); 
-    console.log(validateData(password,'password')); 
-    console.log(validateData(name,'userName')); 
-
     let isValidData =  (validateData(email,'email') == null)  && (validateData(password,'password') == null) && (validateData(name,'userName') == null);
     return (isValidData) ? {valid: true, error: null} : {valid: false, error: "Invalid user data"};  
 }
 
-const registerService = async (userData) => {
+export const registerService = async (userData) => {
     const validation = validateUserData(userData);
-    console.log(userData); 
-    console.log(validation); 
     if(!validation.valid){
         const err = new Error(validation.error); 
         err.statusCode = 400; 
@@ -47,4 +42,43 @@ const registerService = async (userData) => {
     };
 }
 
-export default registerService; 
+export const loginService = async (userData) => {
+    const validation = validateUserData(userData); 
+    if(!validation.valid){
+        const err = new Error(validation.error); 
+        err.statusCode = 400; 
+        throw err; 
+    }
+
+    // error in case if email is not present
+    const existingUser = await userRepository.findByEmail(userData.email); 
+    if(!existingUser){
+        const error = new Error('Invalid Email !'); 
+        error.statusCode = 400; 
+        throw error; 
+    }
+
+    // now we got user with that email now we will compare the credentials. 
+    const isMatch = await bcrypt.compare(userData.password,existingUser.password); 
+    if(!isMatch){
+        const error = new Error('Unauthorized User invalid credentials'); 
+        error.statusCode = 401; 
+        throw error; 
+    }
+
+
+    // now we will generate the token 
+    const token = jwt.sign(
+        {userId: existingUser.id, email: existingUser.email}, 
+        process.env.JWT_SECRET, 
+        {expiresIn: '1h'}
+    ); 
+    return { 
+        token, 
+        user: 
+        { 
+            id: existingUser.id, 
+            email: existingUser.email 
+        } 
+    };
+}
