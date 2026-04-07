@@ -12,11 +12,14 @@ export const createHash = async (password) => {
 
 const validator = (fieldName, data, min, max, regex) => {
     const value = String(data || "").trim();
-
+    let pattern = ''; 
+    if(regex){
+        pattern = new RegExp(regex);
+    }
     if (!value) return `${fieldName} is required`;
     if (value.length < min) return `${fieldName} must be at least ${min} characters`;
     if (value.length > max) return `${fieldName} cannot exceed ${max} characters`    
-    if (regex && !regex.test(value)) return `Invalid ${fieldName} format`;
+    if (pattern && !pattern.test(value)) return `Invalid ${fieldName} format`;
 
     return null; 
 };
@@ -25,14 +28,14 @@ const validator = (fieldName, data, min, max, regex) => {
 
 export const validateData = (data, type) => {
     switch (type) {
-        case 'userId':
-            return validator('User ID', data, 3, 10,constants.USER_ID_REGEX); 
+        case 'userName':
+            return validator('userName', data, 3, 200); 
         case 'noteContent':
             return validator('Note', data, 1, 500);
         case 'password': 
-            return validator('password',data,0,6); 
+            return validator('password',data,0,200); 
         case 'email': 
-            return validator('email',data,3,50,constants.EMAIL_REGEX);
+            return validator('email',data,3,200,constants.EMAIL_REGEX);
         default:
             return null;
     }
