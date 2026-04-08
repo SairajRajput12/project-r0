@@ -26,9 +26,11 @@ export const getTasksController = async (req, res, next) => {
     try {
         const { userId } = req.params; // or req.query depending on your route
         const tasks = await taskService.getDashboardService(userId);
-        
-        res.status(200).json({
+        const statusCode = (tasks.length === 0) ? 204 : 200; 
+        const actionLabel = (statusCode === 204) ? 'No Task Found' : 'Task Created Succesfully'; 
+        res.status(statusCode).json({
             success: true,
+            message: actionLabel, 
             count: tasks.length,
             data: tasks
         });
