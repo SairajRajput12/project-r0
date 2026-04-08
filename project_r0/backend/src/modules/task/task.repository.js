@@ -1,29 +1,45 @@
-import prisma from '../../config/prisma.js'; 
+import prisma from '../../config/prisma.js';
 
+/**
+ * Direct Database Operations
+ */
+const taskPrismaService = {
+    // Create
+    addTask: async (data) => {
+        return await prisma.task.create({ data });
+    },
 
-// prisma function for getting task 
-const getTaskByUserId = async(userId) => {
-    return prisma.task.findMany({where: {userId}})
-}
+    // Read (Multiple)
+    getTasksByUserId: async (userId) => {
+        return await prisma.task.findMany({
+            where: { userId: parseInt(userId) },
+            include: { notes: true },
+            orderBy: { created_at: 'desc' }
+        });
+    },
 
-// prisma function for adding the task 
-const addTask = async(data) => {
-    return prisma.task.create({data}); 
-}
+    // Read (Single)
+    getTaskById: async (task_id) => {
+        return await prisma.task.findUnique({
+            where: { task_id: parseInt(task_id) },
+            include: { notes: true }
+        });
+    },
 
-// prisma function to delete the task 
-// Delete a task by its ID
-const deleteTask = async (task_id) => {
-    return prisma.task.delete({
-        where: { task_id: task_id } // Changed 'task_id' to 'id' assuming standard naming
-    });
+    // Update
+    updateTask: async (task_id, updateData) => {
+        return await prisma.task.update({
+            where: { task_id: parseInt(task_id) },
+            data: updateData
+        });
+    },
+
+    // Delete
+    deleteTask: async (task_id) => {
+        return await prisma.task.delete({
+            where: { task_id: parseInt(task_id) }
+        });
+    }
 };
 
-// Update a task by its ID
-const updateTask = async (task_id, updateData) => {
-    return prisma.task.update({
-        where: { task_id: task_id },
-        data: updateData // This was missing in your snippet
-    }); 
-};
-export default {getTaskByUserId, addTask, deleteTask,updateTask}; 
+export default taskPrismaService;
