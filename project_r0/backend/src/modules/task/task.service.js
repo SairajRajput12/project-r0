@@ -1,7 +1,6 @@
-import taskPrismaService from './taskPrismaService.js';
-
+import TaskRepository from './task.repository.js'; 
 /**
- * 1. Data Validation
+ * 1. Data Validations
  */
 function validateTaskData(taskData) {
     const { title, userId, status } = taskData;
@@ -13,13 +12,13 @@ function validateTaskData(taskData) {
 
     // Validate keys against Schema
     const allowedKeys = [
-        'task_id', 'userId', 'status', 'duedate', 'title', 
+        'userId', 'status', 'duedate', 'title', 
         'actual_minutes', 'description', 'priority', 
-        'estimated_minutes', 'updated_at', 'created_at'
+        'estimated_minutes'
     ];
     
     const keys = Object.keys(taskData);
-    const isValidData = keys.every(key => allowedKeys.includes(key));
+    const isValidData = allowedKeys.every(key => keys.includes(key));
 
     return isValidData 
         ? { valid: true, error: null } 
@@ -37,10 +36,10 @@ async function taskAdditionOrUpdationService(taskData) {
     if (taskData.task_id) {
         const { task_id, ...updates } = taskData;
         console.log(`Updating task: ${task_id}`);
-        return await taskPrismaService.updateTask(task_id, updates);
+        return await TaskRepository.updateTask(task_id, updates);
     } else {
         console.log("Creating new task...");
-        return await taskPrismaService.addTask(taskData);
+        return await TaskRepository.addTask(taskData);
     }
 }
 
@@ -49,14 +48,14 @@ async function taskAdditionOrUpdationService(taskData) {
  */
 async function getDashboardService(userId) {
     if (!userId) throw new Error("User ID is required");
-    return await taskPrismaService.getTasksByUserId(userId);
+    return await TaskRepository.getTasksByUserId(userId);
 }
 
 /**
  * 4. Fetch Single Task Detail (for Edit Mode)
  */
 async function getTaskDetailsService(task_id) {
-    const task = await taskPrismaService.getTaskById(task_id);
+    const task = await TaskRepository.getTaskById(task_id);
     if (!task) throw new Error("Task not found");
     return task;
 }
@@ -66,7 +65,7 @@ async function getTaskDetailsService(task_id) {
  */
 async function deleteTaskService(task_id) {
     try {
-        return await taskPrismaService.deleteTask(task_id);
+        return await TaskRepository.deleteTask(task_id);
     } catch (error) {
         if (error.code === 'P2025') throw new Error("Record not found");
         throw error;

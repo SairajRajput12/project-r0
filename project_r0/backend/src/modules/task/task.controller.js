@@ -1,4 +1,4 @@
-import taskService from "./task.service"; 
+import taskService from "./task.service.js"; 
 
 
 export const taskCreationController = async (req,res,next) => {
@@ -24,7 +24,7 @@ export const taskCreationController = async (req,res,next) => {
 
 export const getTasksController = async (req, res, next) => {
     try {
-        const { userId } = req.params; // or req.query depending on your route
+        const { userId } = req.body; // or req.query depending on your route
         const tasks = await taskService.getDashboardService(userId);
         const statusCode = (tasks.length === 0) ? 204 : 200; 
         const actionLabel = (statusCode === 204) ? 'No Task Found' : 'Task Created Succesfully'; 
