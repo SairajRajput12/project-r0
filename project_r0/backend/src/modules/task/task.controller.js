@@ -9,7 +9,7 @@ export const taskCreationController = async (req,res,next) => {
         const actionLabel = req.body.task_id ? "updated" : "created";
         res.status(statusCode).json({
             success: true,
-            message: `User ${actionLabel} successfully`,
+            message: `Task ${actionLabel} successfully`,
             data: task
         }); 
     }
@@ -27,7 +27,7 @@ export const getTasksController = async (req, res, next) => {
         const { userId } = req.body; // or req.query depending on your route
         const tasks = await taskService.getDashboardService(userId);
         const statusCode = (tasks.length === 0) ? 204 : 200; 
-        const actionLabel = (statusCode === 204) ? 'No Task Found' : 'Task Created Succesfully'; 
+        const actionLabel = (statusCode === 204) ? 'No Task Found' : 'Task Found Succesfully'; 
         res.status(statusCode).json({
             success: true,
             message: actionLabel, 
