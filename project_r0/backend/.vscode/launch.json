@@ -5,9 +5,11 @@
       "type": "node",
       "request": "launch",
       "name": "Debug Express App",
-      "program": "${workspaceFolder}/src/server.js",
-      "runtimeArgs": ["--inspect"],
-      "envFile": "${workspaceFolder}/.env",
+      "runtimeExecutable": "npm",
+      "program": "${workspaceFolder}/src/app.js", // Point this to your main entry file
+      "restart": true,
+      "console": "integratedTerminal",
+      "internalConsoleOptions": "neverOpen",
       "skipFiles": ["<node_internals>/**"]
     }
   ]
