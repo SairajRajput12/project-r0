@@ -36,10 +36,36 @@ async function taskAdditionOrUpdationService(taskData) {
     if (taskData.task_id) {
         const { task_id, ...updates } = taskData;
         console.log(`Updating task: ${task_id}`);
-        return await TaskRepository.updateTask(task_id, updates);
+        const updatedTask =  await TaskRepository.updateTask(task_id, updates);
+        const activity = await TaskRepository.storeActivity({
+            entity_type: 'TASK', 
+            entity_id: task_id,
+            action: 'UPDATING_TASK', 
+            metadata: taskData
+        });
+        return {
+            message: 'Task updated succesfully !', 
+            updatedTask: updatedTask, 
+            activity: activity
+        }
     } else {
         console.log("Creating new task...");
-        return await TaskRepository.addTask(taskData);
+        const createdTask =  await TaskRepository.addTask(taskData);
+        let entityActionLabel = 'CREATING_TASK'; 
+        if(taskData.notes){
+            entityActionLabel = 'CREATING_AND_ADDING_NOTES';
+        }
+        const activity = await TaskRepository.storeActivity({
+            entity_type: 'TASK', 
+            entity_id: createdTask.task_id, 
+            action: entityActionLabel, 
+            metadata: taskData
+        });
+        return {
+            message: 'Task Created Succesfully', 
+            createdTask: createdTask, 
+            activity: activity
+        }
     }
 }
 
@@ -48,7 +74,18 @@ async function taskAdditionOrUpdationService(taskData) {
  */
 async function getDashboardService(userId) {
     if (!userId) throw new Error("User ID is required");
-    return await TaskRepository.getTasksByUserId(userId);
+    const getList =  await TaskRepository.getTasksByUserId(userId);
+    const activity = await TaskRepository.storeActivity({
+        entity_type: 'TASK', 
+        entity_id: userId, 
+        action: 'GETTING_TASKS_BY_USER_ID', 
+        metadata: getList
+    });
+    return {
+        message: 'Task fetched Succesfully', 
+        getList: getList, 
+        activity: activity
+    }
 }
 
 /**
@@ -57,7 +94,17 @@ async function getDashboardService(userId) {
 async function getTaskDetailsService(task_id) {
     const task = await TaskRepository.getTaskById(task_id);
     if (!task) throw new Error("Task not found");
-    return task;
+    const activity = await TaskRepository.storeActivity({
+        entity_type: 'TASK', 
+        entity_id: task_id, 
+        action: 'GETTING_TASK_DETAILS_BY_TASK_ID', 
+        metadata: task
+    });
+    return {
+        message: 'Task details fetched Succesfully', 
+        task: task, 
+        activity: activity
+    }
 }
 
 /**
@@ -65,7 +112,18 @@ async function getTaskDetailsService(task_id) {
  */
 async function deleteTaskService(task_id) {
     try {
-        return await TaskRepository.deleteTask(task_id);
+        const deleteTask =  await TaskRepository.deleteTask(task_id);
+        const activity = await TaskRepository.storeActivity({
+            entity_type: 'TASK', 
+            entity_id: task_id, 
+            action: 'DELETING_TASK', 
+            metadata: deleteTask
+        });
+        return {
+            message: 'Task deleted Succesfully', 
+            task: deleteTask, 
+            activity: activity
+        }
     } catch (error) {
         if (error.code === 'P2025') throw new Error("Record not found");
         throw error;

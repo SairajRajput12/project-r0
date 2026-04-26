@@ -7,5 +7,8 @@ const createUser = (data) => {
   return prisma.user.create({ data });
 };
 
-export default { findByEmail, createUser };
+const storeUserActivityLog = (data) => {
+	return prisma.activityLog.create({data});
+}
 
+export default { findByEmail, createUser, storeUserActivityLog };

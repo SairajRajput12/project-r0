@@ -36,9 +36,17 @@ export const registerService = async (userData) => {
         recovery_key: hashedRecoveryKey
     });
 
+    const activity = await userRepository.storeUserActivityLog({
+        entity_type: 'USER', 
+        entity_id: 1, 
+        action: 'REGISTER', 
+        metadata: userData
+    })
+
     return {
         message: "User created succesfully",
-        user: user
+        user: user, 
+        activity: activity
     };
 }
 
@@ -73,12 +81,20 @@ export const loginService = async (userData) => {
         process.env.JWT_SECRET, 
         {expiresIn: '1h'}
     ); 
+
+    const activityLogin = await userRepository.storeUserActivityLog({
+        entity_type: 'USER', 
+        entity_id: 1, 
+        action: 'LOGIN', 
+        metadata: userData
+    }); 
     return { 
         token, 
         user: 
         { 
             id: existingUser.id, 
             email: existingUser.email 
-        } 
+        }, 
+        activityLogin: activityLogin
     };
 }

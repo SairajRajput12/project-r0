@@ -26,6 +26,9 @@ const notesRepository = {
         return await prisma.notes.delete({
             where: {id: parseInt(note_id)}
         }); 
+    }, 
+    storeActivity: async(data) => {
+        return await prisma.activityLog.create({data});
     }
 }
 
