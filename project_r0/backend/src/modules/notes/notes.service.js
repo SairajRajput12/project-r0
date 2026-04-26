@@ -34,10 +34,32 @@ async function noteAdditionOrUpdationService(NoteData) {
     if (NoteData.id) {
         const { id, ...updates } = NoteData;
         console.log(`Updating Note: ${id}`);
-        return await NotesRepository.updateNote(id,NoteData); 
+        const updatedNote =  await NotesRepository.updateNote(id,NoteData); 
+        const activity = await NotesRepository.storeActivity({
+            entity_type: 'NOTE', 
+            entity_id: id, 
+            action: 'UPDATING_NOTE_BY_NOTE_ID', 
+            metadata: updatedNote
+        });
+        return {
+            message: 'Note Data Updated Succesfully', 
+            note: updatedNote, 
+            activity: activity
+        }
     } else {
         console.log("Creating new Note...");
-        return await NotesRepository.addNote(NoteData); 
+        const createdNote = await NotesRepository.addNote(NoteData); 
+        const activity = await NotesRepository.storeActivity({
+            entity_type: 'NOTE', 
+            entity_id: createdNote.id, 
+            action: 'CREATING_NOTE', 
+            metadata: createdNote
+        });
+        return {
+            message: 'Note Data Created Succesfully!', 
+            task: createdNote, 
+            activity: activity
+        }
     }
 }
 
@@ -46,7 +68,18 @@ async function noteAdditionOrUpdationService(NoteData) {
  */
 async function getNotesByTaskId(task_id) {
     if (!task_id) throw new Error("Task ID is required");
-    return await NotesRepository.getNotesByTaskId(task_id);
+    const tasks =  await NotesRepository.getNotesByTaskId(task_id);
+    const activity = await NotesRepository.storeActivity({
+        entity_type: 'NOTE', 
+        entity_id: task_id, 
+        action: 'GETTING_NOTES_BY_TASKS', 
+        metadata: tasks
+    });
+    return {
+        message: 'Notes fetched Succesfully!', 
+        task: tasks, 
+        activity: activity
+    }
 }
 
 /**
@@ -55,7 +88,17 @@ async function getNotesByTaskId(task_id) {
 async function getNoteDetailsService(id) {
     const notes = await NotesRepository.getNoteById(id);
     if (!notes) throw new Error("Note not found");
-    return notes;
+    const activity = await NotesRepository.storeActivity({
+        entity_type: 'NOTE', 
+        entity_id: id, 
+        action: 'FETCHED_NOTE_DETAILS', 
+        metadata: notes
+    });
+    return {
+        message: 'Notes Details fetched Succesfully!', 
+        task: notes, 
+        activity: activity
+    }
 }
 
 /**
@@ -63,7 +106,18 @@ async function getNoteDetailsService(id) {
  */
 async function deleteNoteService(id) {
     try {
-        return await NotesRepository.deleteNote(id);
+        const deletedNote =  await NotesRepository.deleteNote(id);
+        const activity = await NotesRepository.storeActivity({
+            entity_type: 'NOTE', 
+            entity_id: id, 
+            action: 'DELETING_NOTE', 
+            metadata: deletedNote
+        }); 
+        return {
+            deletedNote: deletedNote, 
+            message: 'Note Data Deleted Succesfully !', 
+            activity: activity
+        }; 
     } catch (error) {
         if (error.code === 'P2025') throw new Error("Record not found");
         throw error;

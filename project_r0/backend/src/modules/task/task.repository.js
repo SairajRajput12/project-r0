@@ -39,6 +39,10 @@ const taskPrismaService = {
         return await prisma.task.delete({
             where: { task_id: parseInt(task_id) }
         });
+    }, 
+    // Store the activities 
+    storeActivity: async(data) => {
+        return await prisma.activityLog.create({data}); 
     }
 };
 
