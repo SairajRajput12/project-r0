@@ -107,16 +107,9 @@ async function getNoteDetailsService(id) {
 async function deleteNoteService(id) {
     try {
         const deletedNote =  await NotesRepository.deleteNote(id);
-        const activity = await NotesRepository.storeActivity({
-            entity_type: 'NOTE', 
-            entity_id: id, 
-            action: 'DELETING_NOTE', 
-            metadata: deletedNote
-        }); 
         return {
             deletedNote: deletedNote, 
-            message: 'Note Data Deleted Succesfully !', 
-            activity: activity
+            message: 'Note Data Deleted Succesfully !'
         }; 
     } catch (error) {
         if (error.code === 'P2025') throw new Error("Record not found");

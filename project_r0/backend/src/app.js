@@ -6,6 +6,8 @@ import NotesRoutes from './modules/notes/notes.routes.js';
 import MetricRoutes from './modules/metrics/metrics.routes.js'; 
 import RuleRoutes from './modules/rule-engine/rule-engine.route.js'; 
 const app = express();
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ limit: '10mb', extended: true }));
 
 app.use(cors());
 app.use(express.json());
