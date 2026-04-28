@@ -1,11 +1,12 @@
 import userRepository from './user.repository.js'; 
 import {validateData,createHash,generateRecoveryKey} from '../../shared/utils/utils.js';
 import bcrypt from 'bcrypt'; 
+import { toUserDTO, toActivityDTO } from './auth.dto.js';
 import jwt from 'jsonwebtoken'; 
 
 function validateUserData(userData){
     const {email,password,name} = userData; 
-    if(!email || !password || !name){
+    if(!email.trim() || !password.trim() || !name.trim()){
         return {valid: false, error: "Email, password and name are required"};
     }
     let isValidData =  (validateData(email,'email') == null)  && (validateData(password,'password') == null) && (validateData(name,'userName') == null);
@@ -20,7 +21,7 @@ export const registerService = async (userData) => {
         throw err; 
     }
 
-    const existingUser = await userRepository.findByEmail(userData.email); 
+    const existingUser = await userRepository.findByEmail(userData.email.trim()); 
     if(existingUser){
         const error = new Error("Email already in use"); 
         error.statusCode = 409;
@@ -35,7 +36,7 @@ export const registerService = async (userData) => {
         password: hashedPassword,
         recovery_key: hashedRecoveryKey
     });
-
+    
     const activity = await userRepository.storeUserActivityLog({
         entity_type: 'USER', 
         entity_id: 1, 
@@ -43,9 +44,10 @@ export const registerService = async (userData) => {
         metadata: userData
     })
 
+
     return {
         message: "User created succesfully",
-        user: user, 
+        user: toActivityDTO(user), 
         activity: activity
     };
 }
@@ -77,22 +79,22 @@ export const loginService = async (userData) => {
 
     // now we will generate the token 
     const token = jwt.sign(
-        {userId: existingUser.id, email: existingUser.email}, 
+        {userId: existingUser.userId, email: existingUser.email}, 
         process.env.JWT_SECRET, 
         {expiresIn: '1h'}
     ); 
 
     const activityLogin = await userRepository.storeUserActivityLog({
         entity_type: 'USER', 
-        entity_id: 1, 
+        entity_id: existingUser.userId, 
         action: 'LOGIN', 
-        metadata: userData
+        metadata: toUserDTO(userData)
     }); 
     return { 
         token, 
         user: 
         { 
-            id: existingUser.id, 
+            id: existingUser.userId, 
             email: existingUser.email 
         }, 
         activityLogin: activityLogin

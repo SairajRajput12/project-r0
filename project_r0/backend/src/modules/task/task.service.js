@@ -1,28 +1,42 @@
-import TaskRepository from './task.repository.js'; 
+import TaskRepository from './task.repository.js';
+
 /**
  * 1. Data Validations
+ * Checks if mandatory fields exist and filters out keys not in the Prisma Schema.
  */
 function validateTaskData(taskData) {
     const { title, userId, status } = taskData;
 
     // Check mandatory fields
-    if (!title || title.trim() === "") return { valid: false, error: "Title is mandatory" };
-    if (!userId) return { valid: false, error: "User ID is required" };
-    if (!status) return { valid: false, error: "Status is required" };
+    if (!title || typeof title !== 'string' || title.trim() === "") {
+        return { valid: false, error: "Title is mandatory" };
+    }
+    if (userId === undefined || userId === null) {
+        return { valid: false, error: "User ID is required" };
+    }
+    if (!status) {
+        return { valid: false, error: "Status is required" };
+    }
 
-    // Validate keys against Schema
+    // Keys allowed by your Prisma Model
     const allowedKeys = [
-        'userId', 'status', 'duedate', 'title', 
+        'task_id', 'userId', 'status', 'duedate', 'title', 
         'actual_minutes', 'description', 'priority', 
-        'estimated_minutes'
+        'estimated_minutes', 'notes'
     ];
     
-    const keys = Object.keys(taskData);
-    const isValidData = allowedKeys.every(key => keys.includes(key));
+    // Check if any key in the incoming object is NOT in our allowed list
+    const incomingKeys = Object.keys(taskData);
+    const invalidFields = incomingKeys.filter(key => !allowedKeys.includes(key));
 
-    return isValidData 
-        ? { valid: true, error: null } 
-        : { valid: false, error: "Invalid fields found in task data" };
+    if (invalidFields.length > 0) {
+        return { 
+            valid: false, 
+            error: `Invalid fields found: ${invalidFields.join(', ')}` 
+        };
+    }
+
+    return { valid: true, error: null };
 }
 
 /**
@@ -35,37 +49,40 @@ async function taskAdditionOrUpdationService(taskData) {
     // If task_id is present, we update. Otherwise, we create.
     if (taskData.task_id) {
         const { task_id, ...updates } = taskData;
+        
         console.log(`Updating task: ${task_id}`);
-        const updatedTask =  await TaskRepository.updateTask(task_id, updates);
+        const updatedTask = await TaskRepository.updateTask(task_id, updates);
+        
         const activity = await TaskRepository.storeActivity({
             entity_type: 'TASK', 
             entity_id: task_id,
             action: 'UPDATING_TASK', 
             metadata: taskData
         });
+
         return {
-            message: 'Task updated succesfully !', 
-            updatedTask: updatedTask, 
-            activity: activity
-        }
+            message: 'Task updated successfully!', 
+            updatedTask, 
+            activity
+        };
     } else {
         console.log("Creating new task...");
-        const createdTask =  await TaskRepository.addTask(taskData);
-        let entityActionLabel = 'CREATING_TASK'; 
-        if(taskData.notes){
-            entityActionLabel = 'CREATING_AND_ADDING_NOTES';
-        }
+        const createdTask = await TaskRepository.addTask(taskData);
+        
+        const entityActionLabel = taskData.notes ? 'CREATING_AND_ADDING_NOTES' : 'CREATING_TASK';
+
         const activity = await TaskRepository.storeActivity({
             entity_type: 'TASK', 
             entity_id: createdTask.task_id, 
             action: entityActionLabel, 
             metadata: taskData
         });
+
         return {
-            message: 'Task Created Succesfully', 
-            createdTask: createdTask, 
-            activity: activity
-        }
+            message: 'Task Created Successfully', 
+            createdTask, 
+            activity
+        };
     }
 }
 
@@ -74,58 +91,67 @@ async function taskAdditionOrUpdationService(taskData) {
  */
 async function getDashboardService(userId) {
     if (!userId) throw new Error("User ID is required");
-    const getList =  await TaskRepository.getTasksByUserId(userId);
+    
+    const getList = await TaskRepository.getTasksByUserId(userId);
+    
     const activity = await TaskRepository.storeActivity({
         entity_type: 'TASK', 
         entity_id: userId, 
         action: 'GETTING_TASKS_BY_USER_ID', 
-        metadata: getList
+        metadata: { count: getList.length }
     });
+
     return {
-        message: 'Task fetched Succesfully', 
-        getList: getList, 
-        activity: activity
-    }
+        message: 'Tasks fetched successfully', 
+        getList, 
+        activity
+    };
 }
 
 /**
- * 4. Fetch Single Task Detail (for Edit Mode)
+ * 4. Fetch Single Task Detail
  */
-async function getTaskDetailsService(task_id) {
-    const task = await TaskRepository.getTaskById(task_id);
-    if (!task) throw new Error("Task not found");
-    const activity = await TaskRepository.storeActivity({
-        entity_type: 'TASK', 
-        entity_id: task_id, 
-        action: 'GETTING_TASK_DETAILS_BY_TASK_ID', 
-        metadata: task
-    });
-    return {
-        message: 'Task details fetched Succesfully', 
-        task: task, 
-        activity: activity
+async function getTaskDetailsService(task_id, authenticatedUserId) {
+    const task = await TaskRepository.getTaskById(task_id, authenticatedUserId);
+    
+    if (!task) {
+        const error = new Error("Task Not Found");
+        error.statusCode = 204; 
+        throw error;
     }
+
+    return {
+        message: 'Task details fetched successfully', 
+        task
+    };
 }
 
 /**
  * 5. Delete Logic
  */
-async function deleteTaskService(task_id) {
+async function deleteTaskService(task_id, userId) {
     try {
-        const deleteTask =  await TaskRepository.deleteTask(task_id);
+        const deleteTask = await TaskRepository.deleteTask(task_id, userId);
+        
         const activity = await TaskRepository.storeActivity({
             entity_type: 'TASK', 
             entity_id: task_id, 
             action: 'DELETING_TASK', 
-            metadata: deleteTask
+            metadata: { deletedAt: new Date().toISOString() }
         });
+
         return {
-            message: 'Task deleted Succesfully', 
+            message: 'Task deleted successfully', 
             task: deleteTask, 
-            activity: activity
-        }
+            activity
+        };
     } catch (error) {
-        if (error.code === 'P2025') throw new Error("Record not found");
+        // Prisma Error Code: P2025 is "Record not found"
+        if (error.code === 'P2025') {
+            const customError = new Error('Record is not present!'); 
+            customError.statusCode = 204; 
+            throw customError; 
+        }
         throw error;
     }
 }

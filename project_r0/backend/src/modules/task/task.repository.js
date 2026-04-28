@@ -19,9 +19,9 @@ const taskPrismaService = {
     },
 
     // Read (Single)
-    getTaskById: async (task_id) => {
+    getTaskById: async (task_id,userId) => {
         return await prisma.task.findUnique({
-            where: { task_id: parseInt(task_id) },
+            where: { task_id: parseInt(task_id), userId: parseInt(userId) },
             include: { notes: true }
         });
     },
@@ -35,9 +35,9 @@ const taskPrismaService = {
     },
 
     // Delete
-    deleteTask: async (task_id) => {
+    deleteTask: async (task_id,userId) => {
         return await prisma.task.delete({
-            where: { task_id: parseInt(task_id) }
+            where: { task_id: parseInt(task_id), userId: userId}
         });
     }, 
     // Store the activities 

@@ -2,6 +2,7 @@ import notesService from "./notes.service.js";
 
 export const noteCreationController = async (req,res,next) => {
     try{
+        
         const task = await notesService.noteAdditionOrUpdationService(req.body); 
         // Determine status code: 201 for Created, 200 for Updated
         const statusCode = req.body.id ? 200 : 201;
