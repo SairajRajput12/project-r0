@@ -1,1 +1,23 @@
-<p>auth works!</p>
+<div class="auth-container">
+  <div class="auth-card">
+    <div class="brand">
+      <img src="https://img.icons8.com/?size=100&id=C6tDXUoDu5nh&format=png&color=ffffff" alt="Logo" class="logo">
+      <h1>Personal Productivity OS</h1>
+      <p class="subtitle">Simple. Fast. No Jira energy.</p>
+    </div>
+
+    <router-outlet></router-outlet>
+
+    <div class="auth-footer">
+      <a routerLink="/terms">Terms</a>
+      <span class="dot">•</span>
+      <a routerLink="/privacy">Privacy</a>
+      <span class="dot">•</span>
+      <a routerLink="/why">Why we left Jira</a>
+    </div>
+  </div>
+  
+  <div class="app-footer">
+    <p>Built for actual humans • Not project managers • Recommended by legends</p>
+  </div>
+</div>
