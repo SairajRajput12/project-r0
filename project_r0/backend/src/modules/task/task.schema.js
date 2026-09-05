@@ -1,0 +1,52 @@
+import z from "zod";
+
+export const addOrUpdateTask = z.object({
+    task_id: z.coerce.number().optional(),
+    status: z.string().min(1),
+    duedate: z.string().optional(),
+    title: z.string().min(1).max(255),
+    actual_minutes: z.coerce.number().optional(),
+    description: z.string().max(10000).optional(),
+    priority: z.number().optional(),
+    estimated_minutes: z.coerce.number().optional(),
+    notes: z.object({
+        create: z.array(z.object({
+            title: z.string().min(1).max(255),
+            content: z.string().min(1).max(10000)
+        })).optional(),
+        update: z.array(z.object({
+            note_id: z.coerce.number().min(1),
+            title: z.string().min(1).max(255).optional(),
+            content: z.string().min(1).max(10000).optional()
+        })).optional(),
+        delete: z.array(z.coerce.number().min(1)).optional()
+    }).optional()
+});
+
+export const getTaskSchema = z.object({
+    id: z.coerce.number().min(1)
+});
+
+export const getTasksSchema = z.object({
+    page: z.coerce.number().int().min(1).default(1),
+    limit: z.coerce.number().int().min(1).max(100).default(20),
+    fromDate: z.coerce.date().optional(),
+    toDate: z.coerce.date().optional()
+}).refine((data) => {
+    if (!data.fromDate || !data.toDate) return true;
+    return data.fromDate.getTime() <= data.toDate.getTime();
+}, {
+    message: 'fromDate must be before or equal to toDate',
+    path: ['toDate']
+});
+
+export const deleteTask = z.object({
+    id: z.coerce.number().min(1)
+});
+
+export default {
+    addOrUpdateTask,
+    getTaskSchema,
+    getTasksSchema,
+    deleteTask
+}

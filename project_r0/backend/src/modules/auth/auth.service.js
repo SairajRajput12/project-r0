@@ -1,102 +1,101 @@
 import userRepository from './user.repository.js'; 
-import {validateData,createHash,generateRecoveryKey} from '../../shared/utils/utils.js';
+import { createHash, generateRecoveryKey } from '../../shared/utils/utils.js';
 import bcrypt from 'bcrypt'; 
-import { toUserDTO, toActivityDTO } from './auth.dto.js';
+import { toActivityDTO } from './auth.dto.js';
 import jwt from 'jsonwebtoken'; 
+import { AppError } from '../../shared/utils/error.js';
+import prisma from '../../config/prisma.js';
+import { registerSchema, loginSchema } from './auth.schema.js';
 
-function validateUserData(userData){
-    const {email,password,name} = userData; 
-    if(!email.trim() || !password.trim() || !name.trim()){
-        return {valid: false, error: "Email, password and name are required"};
+
+
+
+// ── Register ──────────────────────────────────────────────
+export const registerService = async (userData,log) => {
+  const parsed = registerSchema.safeParse(userData);
+  if (!parsed.success) {
+    const errors = parsed.error.flatten();
+    const message = (errors.formErrors && errors.formErrors.length) ? errors.formErrors.join(', ') : 'Validation error';
+    throw new AppError(message, 422);
+  }
+
+  return await prisma.$transaction(async (tx) => {
+    const existingUser = await userRepository.findByEmail(userData.email.trim(),tx);
+    if (existingUser) {
+      throw new AppError(
+        'An account with this email already exists. Please login instead.',
+        409
+      );
     }
-    let isValidData =  (validateData(email,'email') == null)  && (validateData(password,'password') == null) && (validateData(name,'userName') == null);
-    return (isValidData) ? {valid: true, error: null} : {valid: false, error: "Invalid user data"};  
-}
 
-export const registerService = async (userData) => {
-    const validation = validateUserData(userData);
-    if(!validation.valid){
-        const err = new Error(validation.error); 
-        err.statusCode = 400; 
-        throw err; 
-    }
-
-    const existingUser = await userRepository.findByEmail(userData.email.trim()); 
-    if(existingUser){
-        const error = new Error("Email already in use"); 
-        error.statusCode = 409;
-        throw error; 
-    }
-
-    const hashedPassword = await createHash(userData.password); 
-    const generatedKey = await generateRecoveryKey(); 
+    const hashedPassword    = await createHash(userData.password);
+    const generatedKey      = await generateRecoveryKey();
     const hashedRecoveryKey = await bcrypt.hash(generatedKey, 10);
+
     const user = await userRepository.createUser({
-        ...userData,
-        password: hashedPassword,
-        recovery_key: hashedRecoveryKey
-    });
-    
-    const activity = await userRepository.storeUserActivityLog({
-        entity_type: 'USER', 
-        entity_id: 1, 
-        action: 'REGISTER', 
-        metadata: userData
-    })
+      ...userData,
+      password:     hashedPassword,
+      recovery_key: hashedRecoveryKey
+    },tx);
+
+    if (!user) {
+      throw new AppError('Failed to create account. Please try again.', 500);
+    }
+
+    const token = jwt.sign(
+      { userId: user.userId, email: userData.email },
+      process.env.JWT_SECRET,
+      { expiresIn: '1h' }
+    );
 
 
     return {
-        message: "User created succesfully",
-        user: toActivityDTO(user), 
-        activity: activity
+      token,
+      message:  'Account created successfully.',
+      user:     toActivityDTO(user),
+      recoveryKey: generatedKey           
     };
-}
+  });   
+};
 
+// ── Login ─────────────────────────────────────────────────
 export const loginService = async (userData) => {
-    const validation = validateUserData(userData); 
-    if(!validation.valid){
-        const err = new Error(validation.error); 
-        err.statusCode = 400; 
-        throw err; 
+  const parsed = loginSchema.safeParse(userData);
+  if (!parsed.success) {
+    const errors = parsed.error.flatten();
+    const message = (errors.formErrors && errors.formErrors.length) ? errors.formErrors.join(', ') : 'Validation error';
+    throw new AppError(message, 422);
+  }
+
+  const existingUser = await userRepository.findByEmail(userData.email.trim());
+  if (!existingUser) {
+    throw new AppError(
+      'No account found with this email. Please register first.',
+      404
+    );
+  }
+
+  const isMatch = await bcrypt.compare(userData.password, existingUser.password);
+  if (!isMatch) {
+    throw new AppError(
+      'Incorrect password. Please try again or reset your password.',
+      401
+    );
+  }
+
+  const token = jwt.sign(
+    { userId: existingUser.userId, email: existingUser.email },
+    process.env.JWT_SECRET,
+    { expiresIn: '1h' }
+  );
+
+  return {
+    token,
+    message: 'Login successful.',
+    user: {
+      id:    existingUser.userId,
+      email: existingUser.email,
+      name:  existingUser.name           
     }
-
-    // error in case if email is not present
-    const existingUser = await userRepository.findByEmail(userData.email); 
-    if(!existingUser){
-        const error = new Error('Invalid Email !'); 
-        error.statusCode = 400; 
-        throw error; 
-    }
-
-    // now we got user with that email now we will compare the credentials. 
-    const isMatch = await bcrypt.compare(userData.password,existingUser.password); 
-    if(!isMatch){
-        const error = new Error('Unauthorized User invalid credentials'); 
-        error.statusCode = 401; 
-        throw error; 
-    }
-
-
-    // now we will generate the token 
-    const token = jwt.sign(
-        {userId: existingUser.userId, email: existingUser.email}, 
-        process.env.JWT_SECRET, 
-        {expiresIn: '1h'}
-    ); 
-
-    const activityLogin = await userRepository.storeUserActivityLog({
-        entity_type: 'USER', 
-        entity_id: existingUser.userId, 
-        action: 'LOGIN', 
-        metadata: toUserDTO(userData)
-    }); 
-    return { 
-        token, 
-        user: 
-        { 
-            id: existingUser.userId, 
-            email: existingUser.email 
-        }, 
-        activityLogin: activityLogin
-    };
-}
+  };
+};

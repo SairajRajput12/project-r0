@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { AuthComponent } from './auth.component';
+import { QuickActionsComponent } from './quick-actions.component';
 
-describe('AuthComponent', () => {
-  let component: AuthComponent;
-  let fixture: ComponentFixture<AuthComponent>;
+describe('QuickActionsComponent', () => {
+  let component: QuickActionsComponent;
+  let fixture: ComponentFixture<QuickActionsComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [AuthComponent]
+      imports: [QuickActionsComponent]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(AuthComponent);
+    fixture = TestBed.createComponent(QuickActionsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

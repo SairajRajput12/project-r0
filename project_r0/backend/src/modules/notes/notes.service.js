@@ -1,125 +1,174 @@
-import NotesRepository from './notes.repository.js'; 
+import NotesRepository from './notes.repository.js';
+import {AppError} from '../../shared/utils/error.js';
+import prisma from '../../config/prisma.js';
 
-/**
- * 1. Data Validations
- */
-function validateNoteData(noteData) {
-    const { task_id, title, content } = noteData;
+// ── Create or Update ──────────────────────────────────────
+async function noteAdditionOrUpdationService(noteData) {
+  return await prisma.$transaction(async (tx) => {
+    // ── Update ──
+    if (noteData.id) {
+      // ✅ 404 — note must exist before update
+      const existing = await NotesRepository.getNoteById(noteData.id, tx);
+      if (!existing) {
+        throw new AppError(
+          `Note with ID ${noteData.id} not found.`,
+          404
+        );
+      }
 
-    // Check mandatory fields
-    if (!title || title.trim() === "") return { valid: false, error: "Title is mandatory" };
-    if (!content || content.trim() === "") return { valid: false, error: "Content is mandatory" };
-    if (!task_id) return { valid: false, error: "Task ID is required" };
+      const { id, ...updates } = noteData;
+      const updatedNote = await NotesRepository.updateNote(id, updates,tx); // ✅ pass only updates not full noteData
 
-    // Validate keys against Schema
-    const allowedKeys = [
-        'title', 'content'
-    ];
-    
-    const keys = Object.keys(noteData);
-    const isValidData = allowedKeys.every(key => keys.includes(key));
+      // ✅ 500 — update failed silently
+      if (!updatedNote) {
+        throw new AppError('Failed to update note. Please try again.', 500);
+      }
 
-    return isValidData 
-        ? { valid: true, error: null } 
-        : { valid: false, error: "Invalid fields found in Notes data" };
-}
+      const activity = await NotesRepository.storeActivity({
+        entity_type: 'NOTE',
+        entity_id:   id,
+        action:      'UPDATE_NOTE',
+        metadata:    updatedNote
+      },tx);
 
-/**
- * 2. Main Logic: Addition or Updation Flow
- */
-async function noteAdditionOrUpdationService(NoteData) {
-    const validation = validateNoteData(NoteData);
-    if (!validation.valid) throw new Error(validation.error);
-
-    if (NoteData.id) {
-        const { id, ...updates } = NoteData;
-        console.log(`Updating Note: ${id}`);
-        const updatedNote =  await NotesRepository.updateNote(id,NoteData); 
-        const activity = await NotesRepository.storeActivity({
-            entity_type: 'NOTE', 
-            entity_id: id, 
-            action: 'UPDATING_NOTE_BY_NOTE_ID', 
-            metadata: updatedNote
-        });
-        return {
-            message: 'Note Data Updated Succesfully', 
-            note: updatedNote, 
-            activity: activity
-        }
-    } else {
-        console.log("Creating new Note...");
-        const createdNote = await NotesRepository.addNote(NoteData); 
-        const activity = await NotesRepository.storeActivity({
-            entity_type: 'NOTE', 
-            entity_id: createdNote.id, 
-            action: 'CREATING_NOTE', 
-            metadata: createdNote
-        });
-        return {
-            message: 'Note Data Created Succesfully!', 
-            task: createdNote, 
-            activity: activity
-        }
-    }
-}
-
-/**
- * 3. Fetch Dashboard Data
- */
-async function getNotesByTaskId(task_id) {
-    if (!task_id) throw new Error("Task ID is required");
-    const tasks =  await NotesRepository.getNotesByTaskId(task_id);
-    const activity = await NotesRepository.storeActivity({
-        entity_type: 'NOTE', 
-        entity_id: task_id, 
-        action: 'GETTING_NOTES_BY_TASKS', 
-        metadata: tasks
-    });
-    return {
-        message: 'Notes fetched Succesfully!', 
-        task: tasks, 
+      return {
+        message:  'Note updated successfully.',
+        note:     updatedNote,
         activity: activity
+      };
     }
+
+    // ── Create ──
+    const createdNote = await NotesRepository.addNote(noteData,tx);
+
+    // ✅ 500 — creation failed silently
+    if (!createdNote) {
+      throw new AppError('Failed to create note. Please try again.', 500);
+    }
+
+    const activity = await NotesRepository.storeActivity({
+      entity_type: 'NOTE',
+      entity_id:   createdNote.id,
+      action:      'CREATE_NOTE',
+      metadata:    createdNote
+    },tx);
+
+    return {
+      message:  'Note created successfully.',
+      note:     createdNote,   // ✅ was 'task' — renamed to 'note'
+      activity: activity
+    };
+  });
 }
 
-/**
- * 4. Fetch Single Note Detail (for Edit Mode)
- */
+// ── Get Notes by Task ─────────────────────────────────────
+async function getNotesByTaskId(task_id, query = {}) {
+  // ✅ 422 — missing field
+  if (!task_id) throw new AppError('Task ID is required', 422);
+
+  const {
+    page = 1,
+    limit = 20,
+    fromDate,
+    toDate
+  } = query;
+
+  const skip = (page - 1) * limit;
+
+  const notes = await NotesRepository.getNotesByTaskId(task_id, { skip, take: limit, fromDate, toDate });
+
+  // ✅ 404 — no notes found
+  if (!notes || notes.length === 0) {
+    throw new AppError(
+      'No notes found for this task.',
+      204
+    );
+  }
+
+  const activity = await NotesRepository.storeActivity({
+    entity_type: 'NOTE',
+    entity_id:   task_id,
+    action:      'GET_NOTES_BY_TASK',
+    metadata:    { task_id, count: notes.length, page, limit, fromDate, toDate }   
+  });
+
+  return {
+    message:  'Notes fetched successfully.',
+    notes:    notes,
+    count:    notes.length,
+    page,
+    limit,
+    fromDate,
+    toDate,
+    activity: activity
+  };
+}
+
+// ── Get Note Detail ───────────────────────────────────────
 async function getNoteDetailsService(id) {
-    const notes = await NotesRepository.getNoteById(id);
-    if (!notes) throw new Error("Note not found");
-    const activity = await NotesRepository.storeActivity({
-        entity_type: 'NOTE', 
-        entity_id: id, 
-        action: 'FETCHED_NOTE_DETAILS', 
-        metadata: notes
-    });
-    return {
-        message: 'Notes Details fetched Succesfully!', 
-        task: notes, 
-        activity: activity
-    }
+  // ✅ 422 — missing field
+  if (!id) throw new AppError('Note ID is required', 422);
+
+  const note = await NotesRepository.getNoteById(id);
+
+  // ✅ 404 — note not found
+  if (!note) {
+    throw new AppError(
+      `Note with ID ${id} not found.`,
+      404
+    );
+  }
+
+  const activity = await NotesRepository.storeActivity({
+    entity_type: 'NOTE',
+    entity_id:   id,
+    action:      'GET_NOTE_DETAIL',
+    metadata:    { id }      // ✅ don't log full note content in metadata
+  });
+
+  return {
+    message:  'Note details fetched successfully.',
+    note:     note,          // ✅ was 'task' — renamed to 'note'
+    activity: activity
+  };
 }
 
-/**
- * 5. Delete Logic
- */
+// ── Delete Note ───────────────────────────────────────────
 async function deleteNoteService(id) {
-    try {
-        const deletedNote =  await NotesRepository.deleteNote(id);
-        return {
-            deletedNote: deletedNote, 
-            message: 'Note Data Deleted Succesfully !'
-        }; 
-    } catch (error) {
-        if (error.code === 'P2025') throw new Error("Record not found");
-        throw error;
-    }
+  // ✅ 422 — missing field
+  if (!id) throw new AppError('Note ID is required', 422);
+
+  
+  
+  return await prisma.$transaction(async (tx) => {
+      // ✅ 404 — check existence before delete
+      const existing = await NotesRepository.getNoteById(id,tx);
+      if (!existing) {
+        throw new AppError(
+          `Note with ID ${id} not found.`,
+          404
+        );
+      }
+      const deletedNote = await NotesRepository.deleteNote(id,tx);
+
+      const activity = await NotesRepository.storeActivity({  // ✅ log delete activity
+        entity_type: 'NOTE',
+        entity_id:   id,
+        action:      'DELETE_NOTE',
+        metadata:    { id }
+      },tx);
+
+      return {
+        message:     'Note deleted successfully.',
+        note:        deletedNote,
+        activity:    activity
+      };
+  });
 }
 
 export default {
-    deleteNoteService,
-    getNotesByTaskId,
-    getNoteDetailsService,
-    noteAdditionOrUpdationService
+  noteAdditionOrUpdationService,
+  getNotesByTaskId,
+  getNoteDetailsService,
+  deleteNoteService
 };

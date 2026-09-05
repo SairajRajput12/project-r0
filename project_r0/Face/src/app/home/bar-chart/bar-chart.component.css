@@ -1,0 +1,81 @@
+:host {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;              
+}
+
+.bar-graph {
+  background: #222;
+  border: 1px solid #2e2e2e;
+  border-radius: 12px;
+  padding: 20px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;            
+}
+
+.bar-graph::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, #f5a623, #ff6b35, transparent);
+  border-radius: 12px 12px 0 0;
+}
+
+/* Container for the canvas to maintain aspect ratio */
+.chart-container {
+  position: relative;
+  width: 100%;
+  height: 100% !important; /* Set a base height */
+}
+
+canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* Responsive adjustment for smaller screens */
+@media (max-width: 768px) {
+  .bar-graph {
+    padding: 15px;
+  }
+  .chart-container {
+    height: 20% !important; /* Slightly smaller height on mobile */
+  }
+}
+option {
+  background: #1e1e1e;
+  color: #fff;
+}
+
+.card-title { font-size: 14px; font-weight: 600; color: #fff; letter-spacing: 0.3px; }
+.card-sub   { font-size: 11px; color: #888; margin-top: 2px; }
+
+
+/* ✅ rename to match HTML */
+.canvas-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  width: 100%;
+}
+
+canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.chart-header {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 16px;
+  flex-shrink: 0;             /* ✅ header never grows */
+}

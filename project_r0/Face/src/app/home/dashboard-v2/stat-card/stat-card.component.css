@@ -1,0 +1,270 @@
+.metrics-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(220px, 1fr));
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.metric-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  color: var(--text-primary);
+  min-height: 140px;
+  padding: 18px;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.metric-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(249, 115, 22, 0.4);
+}
+
+.metric-card.alert {
+  border-color: rgba(239, 68, 68, 0.45);
+}
+
+.metric-card.green {
+  border-color: rgba(34, 197, 94, 0.4);
+}
+
+.metric-card.blue {
+  border-color: rgba(59, 130, 246, 0.4);
+}
+
+.metric-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.metric-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.metric-info h2 {
+  font-size: 32px;
+  font-weight: 700;
+  margin: 0;
+  color: var(--text-primary);
+  line-height: 1;
+}
+
+.metric-subtext {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  font-size: 11px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.metric-subtext.positive {
+  color: var(--accent-green);
+}
+
+.metric-subtext.alert {
+  color: var(--accent-red);
+}
+
+.metric-subtext.blue {
+  color: var(--accent-blue);
+}
+
+.metric-icon-box {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 28px;
+}
+
+.metric-icon-box.alert {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.15) 0%, rgba(239, 68, 68, 0.08) 100%);
+  color: var(--accent-red);
+}
+
+/* Blip / pulse animation for alert (overdue) icons */
+@keyframes blip {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.0);
+  }
+  30% {
+    transform: scale(1.12);
+    box-shadow: 0 6px 18px rgba(239, 68, 68, 0.18);
+  }
+  60% {
+    transform: scale(1.04);
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.12);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.0);
+  }
+}
+
+/* Soft pulse for non-alert icons */
+@keyframes soft-blip {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+@keyframes icon-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.12); }
+}
+
+@keyframes icon-soft-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+
+@keyframes icon-entry {
+  0% { opacity: 0; transform: translateY(-8px) scale(0.9); }
+  70% { opacity: 1; transform: translateY(0) scale(1.03); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.metric-icon-box {
+  animation: soft-blip 3.6s ease-in-out infinite;
+}
+
+.metric-icon-box.green { animation-duration: 3.2s; }
+.metric-icon-box.blue { animation-duration: 3.8s; }
+.metric-icon-box.positive { animation-duration: 3s; }
+
+.metric-icon-box.alert {
+  animation: blip 2.2s ease-in-out infinite;
+}
+
+.metric-icon {
+  opacity: 0;
+  transform: scale(0.92);
+  transform-origin: center;
+}
+
+.metric-icon.icon-loaded {
+  animation: icon-entry 0.45s ease-out forwards, icon-soft-pulse 4s ease-in-out 0.6s infinite;
+}
+
+.metric-icon-box.alert .metric-icon.icon-loaded {
+  animation: icon-entry 0.45s ease-out forwards, icon-pulse 2.2s ease-in-out 0.7s infinite;
+}
+
+.metric-icon-box.green .metric-icon { animation-duration: 3.5s; }
+.metric-icon-box.blue .metric-icon { animation-duration: 3.8s; }
+.metric-icon-box.positive .metric-icon { animation-duration: 3.2s; }
+
+/* Hover scale for icons */
+.metric-icon-box:hover { transform: translateY(-2px) scale(1.02); }
+.metric-icon-box:hover .metric-icon { transform: scale(1.08); }
+
+
+.metric-icon-box.green {
+  background: linear-gradient(135deg, rgba(34, 197, 94, 0.15) 0%, rgba(34, 197, 94, 0.08) 100%);
+  color: var(--accent-green);
+}
+
+.metric-icon-box.blue {
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.15) 0%, rgba(59, 130, 246, 0.08) 100%);
+  color: var(--accent-blue);
+}
+
+.metric-icon-box.positive {
+  background: linear-gradient(135deg, rgba(249, 115, 22, 0.15) 0%, rgba(249, 115, 22, 0.08) 100%);
+  color: var(--accent-orange);
+}
+
+.metric-icon-box:not(.alert):not(.green):not(.blue):not(.positive) {
+  background: linear-gradient(135deg, rgba(249, 115, 22, 0.15) 0%, rgba(249, 115, 22, 0.08) 100%);
+  color: var(--accent-orange);
+}
+
+.metric-icon {
+  font-size: 28px;
+  width: 28px;
+  height: 28px;
+  line-height: 1;
+}
+
+.metric-icon mat-icon {
+  font-size: 20px;
+}
+
+mat-card {
+  background: transparent;
+  box-shadow: none;
+}
+
+mat-icon {
+  font-size: 28px;
+  line-height: 1;
+  vertical-align: middle;
+}
+
+
+
+/* Material Icons styling */
+mat-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Material Icons' !important;
+    font-weight: normal;
+    font-style: normal;
+    font-size: 24px;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    white-space: nowrap;
+    word-wrap: normal;
+    direction: ltr;
+    -webkit-font-smoothing: antialiased;
+    user-select: none !important;
+}
+
+/* Icons in metric cards and buttons */
+.metric-trend mat-icon,
+.filter-btn mat-icon,
+.card-header mat-icon,
+.view-all mat-icon,
+.time-arrow mat-icon,
+.action-icon mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    vertical-align: middle;
+}
+
+/* Icons in icon boxes */
+.metric-icon-box mat-icon {
+    font-size: 24px;
+    width: 24px;
+    height: 24px;
+}
+
+/* Icons with text */
+.title-with-icon mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    margin-right: 4px;
+}
+
+/* Main Dashboard Area */

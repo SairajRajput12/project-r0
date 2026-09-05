@@ -1,6 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -10,22 +7,21 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// ========================================= MODELS =========================================
 model User {
-  userId    Int      @id @default(autoincrement())
-  name      String
-  email     String   @unique
-  password  String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  recovery_key String 
-  tasks     Task[]
+  userId        Int            @id @default(autoincrement())
+  name          String
+  email         String         @unique
+  password      String
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  recovery_key  String
+  focusSessions FocusSession[]
+  tasks         Task[]
 }
 
 model Task {
-  task_id           Int      @id @default(autoincrement())
+  task_id           Int            @id @default(autoincrement())
   userId            Int
-  user              User?    @relation(fields: [userId], references: [userId])
   status            String
   duedate           DateTime
   title             String
@@ -33,20 +29,47 @@ model Task {
   description       String
   priority          Int
   estimated_minutes Int
-  updated_at        DateTime @updatedAt
-  created_at        DateTime @default(now())
+  updated_at        DateTime       @updatedAt
+  created_at        DateTime       @default(now())
+  focusSessions     FocusSession[]
   notes             Notes[]
+  user              User           @relation(fields: [userId], references: [userId])
+  @@index([userId, created_at])
 }
 
 model Notes {
-  id      Int   @id @default(autoincrement())
-  task_id Int?
-  task    Task? @relation(fields: [task_id], references: [task_id])
-
+  id         Int      @id @default(autoincrement())
+  task_id    Int?
   title      String
   content    String
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
+  task       Task? @relation(fields: [task_id], references: [task_id])
+  @@index([task_id, created_at])
+}
+
+model FocusSession {
+  id        Int       @id @default(autoincrement())
+  userId    Int
+  taskId    Int       @map("task_id")
+  startTime DateTime
+  endTime   DateTime?
+  duration  Int?
+  task      Task      @relation(fields: [taskId], references: [task_id])
+  user      User      @relation(fields: [userId], references: [userId])
+  @@index([userId, endTime])
+}
+
+model DailyMetric {
+  id             Int      @id @default(autoincrement())
+  userId         Int
+  date           DateTime
+  completedTasks Int
+  pendintTasks   Int
+  overdueTasks   Int
+  focusDuration  Int
+
+  @@unique([userId, date])
 }
 
 model ActivityLog {
@@ -67,4 +90,3 @@ model PerformanceRule {
   is_active   Boolean  @default(true)
   created_at  DateTime @default(now())
 }
-

@@ -1,0 +1,18 @@
+<div class="card overdue-card">
+    <div class="card-header">
+        <div class="title-with-icon">
+            <mat-icon class="text-red">warning</mat-icon>
+            <h3 style="color: #ef4444;">Overdue Tasks ({{ overdueTasks.length }})</h3>
+        </div>
+        <a href="#" routerLink="task-management" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="view-all">View All <mat-icon>chevron_right</mat-icon></a>
+    </div>
+    <ul class="task-list">
+        <li *ngFor="let task of overdueTasks" class="task-item">
+            <span class="task-name"><span class="dot red"></span> {{ task.name }}</span>
+            <span class="task-time red">{{ task.time }}</span>
+        </li>
+        <li *ngIf="overdueTasks.length > 4" class="more-overdue">
+            <span class="task-name">More Overdue Tasks</span>
+        </li>
+    </ul>
+</div>

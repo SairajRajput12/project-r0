@@ -1,0 +1,79 @@
+<div class="card">
+  <div class="header">
+    <div>
+      <div class="card-title">{{ title }}</div>
+      <div class="card-sub">{{ subtitle }}</div>
+    </div>
+    <div class="total-badge">🔥 {{ total }} tasks this year</div>
+  </div>
+
+  <!-- <div class="month-labels">
+    <div *ngFor="let month of monthNames" class="month-label">{{ month }}</div>
+  </div>
+
+  <div class="heatmap-body">
+    <div class="day-labels">
+      <div *ngFor="let day of dayLabels" class="day-label">{{ day }}</div>
+    </div>
+
+    <div class="weeks-wrap">
+      <div *ngFor="let week of grid" class="week-col">
+        <div *ngFor="let cell of week"
+             class="cell"
+             [ngClass]="intensityClass(cell.intensity)"
+             (mouseenter)="showTooltip(cell, $event)"
+             (mousemove)="moveTooltip($event)"
+             (mouseleave)="hideTooltip()">
+        </div>
+      </div>
+    </div>
+  </div> -->
+  <div class="heatmap-body">
+    <div class="heatmap-content">
+      <!-- Week grid -->
+      <div class="weeks-wrap">
+        @for(week of grid; track $index; let i = $index){
+          <div class="week-col" [ngClass]="{'month-start': isMonthStart(i)}">
+            @for(cell of week; track cell.date){
+              <div
+                class="cell"
+                [ngClass]="intensityClass(cell.intensity)"
+                (mouseenter)="cell.intensity !== -1 && showTooltip(cell, $event)"
+                (mousemove)="moveTooltip($event)"
+                (mouseleave)="hideTooltip()">
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <div class="scale-wrap">
+      <span class="scale-label">Less</span>
+      <div class="scale">
+        @for(s of scale; track s){
+          <div class="scale-cell" [ngClass]="'i' + s"></div>
+        }
+      </div>
+      <span class="scale-label">More</span>
+    </div>
+    <div class="footer-stats">
+      <div class="fstat"><div class="fstat-val">{{ streak }}d</div><div class="fstat-label">🔥 Streak</div></div>
+      <div class="fstat"><div class="fstat-val">{{ bestDay }}</div><div class="fstat-label">Best Day</div></div>
+      <div class="fstat"><div class="fstat-val">{{ dailyAvg }}</div><div class="fstat-label">Daily Avg</div></div>
+      <div class="fstat"><div class="fstat-val">{{ activeDays }}</div><div class="fstat-label">Active Days</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Tooltip -->
+<div class="tooltip"
+  [style.display]="tooltip.visible ? 'block' : 'none'"
+  [style.left.px]="tooltip.x"
+  [style.top.px]="tooltip.y">
+  <div class="t-date">{{ tooltip.date }}</div>
+  <div class="t-val">{{ tooltip.value }}</div>
+</div>

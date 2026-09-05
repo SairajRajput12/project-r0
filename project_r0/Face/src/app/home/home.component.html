@@ -1,0 +1,33 @@
+<div class="home-container">
+  
+    <!-- LeetCode Themed Sidebar -->
+    <div class="side-bar">
+        <div>
+            <div class="sidebar-header">
+                <span>🔥</span> KarmaBoard
+            </div>
+            
+            <div class="sidebar-nav">
+                <a class="nav-item" [routerLink]="['']" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+                    <mat-icon>dashboard</mat-icon>  Dashboard
+                </a>
+                <a class="nav-item" routerLink="task-management" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+                    <mat-icon>task</mat-icon>  Tasks
+                </a>
+                <div class="nav-item">
+                    <mat-icon>work</mat-icon>  Activity
+                </div>
+            </div>
+        </div>
+
+        <div class="sidebar-footer">
+            Developed by sairaj rajput
+        </div>
+    </div>
+
+    <!-- Main Workspace -->
+    <div class="main-content">
+        <router-outlet></router-outlet>
+    </div>
+    
+</div>

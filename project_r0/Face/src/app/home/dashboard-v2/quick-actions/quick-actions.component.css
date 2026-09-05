@@ -1,0 +1,98 @@
+.quick-actions-section h3 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    color: var(--text-primary);
+}
+
+.actions-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+}
+
+.action-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    transition: border-color 0.2s;
+}
+
+.action-card:hover {
+    border-color: var(--text-secondary);
+}
+
+.action-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+}
+
+.action-icon.purple { background-color: rgba(139, 92, 246, 0.2); color: var(--accent-purple); }
+.action-icon.green { background-color: rgba(34, 197, 94, 0.2); color: var(--accent-green); }
+.action-icon.orange { background-color: rgba(249, 115, 22, 0.2); color: var(--accent-orange); }
+.action-icon.blue { background-color: rgba(59, 130, 246, 0.2); color: var(--accent-blue); }
+
+.action-text h4 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.action-text p {
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+
+/* Utilities */
+.text-orange { color: var(--accent-orange); }
+.text-red { color: var(--accent-red); }
+.icon-muted { color: var(--text-secondary); }
+
+.dashboard-container {
+  height: 100vh;
+  background: #111;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0 20px 20px;
+  gap: 14px;
+  box-sizing: border-box;
+}
+
+/* ── Bottom row — time estimation + priority ── */
+.bot-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  min-height: 0;               /* ✅ critical */
+}
+
+.bot-row app-time-estimation,
+.bot-row app-priority-breakdown {
+  display: block;
+  min-height: 0;
+  height: 100%;
+}
+
+/* ── Mid row ── */
+.mid-row {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 14px;
+  min-height: 0;
+}
+
+.mid-row > * {
+  min-height: 0;
+  height: 100%;
+}

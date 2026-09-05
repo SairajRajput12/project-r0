@@ -1,0 +1,42 @@
+<div class="bar-graph">
+  <div style="display:flex;flex-direction:row;justify-content:space-between;">
+    <div style="display:flex;flex-direction:column;">
+      <div class="card-title" style="color:#fff;font-size:16px;font-weight:600;">
+        Time Estimated v/s Actual
+      </div>
+      <div class="card-sub" style="color:rgba(255,255,255,0.4);font-size:12px;">
+        Time Estimated v/s actual time taken
+      </div>
+    </div>
+    <select
+      [(ngModel)]="selectedYear"
+      (change)="onYearChange($event)"
+      style="
+        background: #2a2a2a;
+        border: 1px solid rgba(245,166,35,0.3);
+        color: #f5a623;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 5px 10px;
+        border-radius: 8px;
+        outline: none;
+        cursor: pointer;">
+      <option value="All">All</option>
+      @for(year of years; track year){
+        <option [value]="year" style="background:#2a2a2a;color:#fff;">{{ year }}</option>
+      }
+    </select>
+  </div>
+
+  <!-- ✅ State-based rendering -->
+  <div class="canvas-wrap">
+    @if(chartState === 'ready'){
+      <canvas #lineCanvas></canvas>
+    } @else {
+      <app-chart-state
+        [state]="chartState"
+        message="No task data found for the selected period.">
+      </app-chart-state>
+    }
+  </div>
+</div>

@@ -1,0 +1,33 @@
+<div class="app-container">
+    <!-- Main Content Area -->
+    <main class="main-content">
+        <!-- Top Header & Filters -->
+        <app-metric-board-navbar></app-metric-board-navbar>
+
+        <!-- Metrics Row -->
+        <app-stat-card [stats]="metricCards"></app-stat-card>
+
+        <!-- Middle Section: Overdue Tasks & Trend Chart -->
+        <section class="grid-section-2">
+            <app-overdue-list
+                [overdueTasks]="overdueTasks"
+            ></app-overdue-list>
+            <app-trend-chart
+                [dashboardData]="dashboardData"
+            ></app-trend-chart>
+        </section>
+
+        <!-- Lower Section: Time Estimation & Priority Breakdown -->
+        <div class="bot-row">
+            <app-time-estimation
+                [dashboardData]="dashboardData">
+            </app-time-estimation>
+            <app-priority-donut
+                [dashboardData]="dashboardData"
+            ></app-priority-donut>
+        </div>
+
+        <!-- Quick Actions -->
+        <app-quick-actions></app-quick-actions>
+    </main>
+</div>
