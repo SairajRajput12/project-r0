@@ -1,0 +1,35 @@
+<div class="bar-graph">
+  <div class="chart-header">
+    <div style="display:flex;flex-direction:column;">
+      <div class="card-title">Monthly Completion Tasks</div>
+      <div class="card-sub">Completed vs Pending tasks per month</div>
+    </div>
+    <select [(ngModel)]="selectedYear" (ngModelChange)="onYearChange($event)" style="
+      background: #2a2a2a;
+      border: 1px solid rgba(245,166,35,0.3);
+      color: #f5a623;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      outline: none;
+      cursor: pointer;">
+      <option value="All">All</option>
+      @for(year of years; track year){
+        <option [value]="year">{{ year }}</option>
+      }
+    </select>
+  </div>
+
+  <!-- ✅ Wrap canvas in a fixed container -->
+     <div class="canvas-wrap">
+      @if(chartState === 'ready'){
+        <canvas #barCanvas></canvas>
+      } @else {
+        <app-chart-state
+          [state]="chartState"
+          message="No tasks found for the selected year.">
+        </app-chart-state>
+      }
+    </div>
+</div>

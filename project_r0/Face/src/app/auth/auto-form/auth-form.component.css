@@ -161,3 +161,36 @@
     min-height: 48px;
   }
 }
+
+.error{
+  color: red; 
+  margin-left: 2px !important; 
+  margin-top: 4px !important;
+}
+
+.toast-container {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.toast {
+  padding: 12px 20px;
+  border-radius: 8px;
+  color: white;
+  font-size: 14px;
+  animation: fadeIn 0.3s ease;
+}
+
+.toast.error   { background: #e53e3e; }
+.toast.success { background: #38a169; }
+.toast.info    { background: #3182ce; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}

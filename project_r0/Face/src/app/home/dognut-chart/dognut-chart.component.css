@@ -1,0 +1,130 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+}
+
+.priority-chart {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.chart {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  box-sizing: border-box;
+  background: #1e1e1e;
+  border: 1px solid #2e2e2e;
+  border-radius: 14px;
+  padding: 16px;
+  position: relative;
+  overflow: hidden;
+}
+
+.chart::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, #f5a623, #ff6b35, transparent);
+}
+
+.chart-header {
+  text-align: center;
+  margin-bottom: 12px;
+  flex-shrink: 0;              /* ✅ don't compress title */
+}
+
+.chart-title { font-size: 15px; font-weight: 700; color: #fff; }
+.chart-sub   { font-size: 10px; color: rgba(255,255,255,0.4); margin-top: 4px; }
+
+/* Chart body fills remaining space */
+.chart-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;                     /* ✅ takes all available space */
+  min-height: 0;
+  gap: 12px;
+}
+
+/* Donut stays centered, doesn't stretch */
+.donut-wrap {
+  position: relative;
+  width: 70%;
+  height: 70%;
+  flex-shrink: 0;              /* ✅ donut never shrinks */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.donut-center {
+  position: absolute;
+  text-align: center;
+  pointer-events: none;
+}
+
+.donut-val   { font-size: 26px; font-weight: 700; color: #fff; line-height: 1; }
+.donut-label { font-size: 10px; color: rgba(255,255,255,0.4); margin-top: 4px; text-transform: uppercase; }
+
+/* Legends */
+.legends-row {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+  flex-shrink: 0;              /* ✅ never compress */
+}
+
+.legend-card {
+  background: #262626;
+  border: 1px solid #333;
+  border-radius: 8px;
+  padding: 8px 10px;
+  flex: 1;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+.legend-card:hover { border-color: #f5a623; }
+
+.legend-card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.legend-circle   { width: 8px; height: 8px; border-radius: 50%; }
+.legend-count    { font-size: 13px; font-weight: 700; color: #fff; }
+.legend-pct      { font-size: 9px; color: rgba(255,255,255,0.35); }
+.legend-name     { font-size: 10px; color: rgba(255,255,255,0.6); }
+
+/* Bottom stats pinned to bottom */
+.bottom-stats-container {
+  width: 100%;
+  margin-top: auto;            /* ✅ pushes to bottom of chart-body */
+  border-top: 1px solid #2e2e2e;
+  padding-top: 10px;
+  flex-shrink: 0;
+}
+
+.bottom-stats { display: flex; gap: 6px; }
+
+.bstat {
+  flex: 1;
+  text-align: center;
+  padding: 10px 6px;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.bstat-val   { font-size: 18px; font-weight: 700; color: #fff; line-height: 1; }
+.bstat-label { font-size: 9px; font-weight: 600; color: rgba(255,255,255,0.8); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.4px; }
+
+.bstat.orange { background: #e08c00; }
+.bstat.green  { background: #00922a; }
+.bstat.blue   { background: #0033cc; }
+
+#dognutChart { width: 90% !important; height: 90% !important; }

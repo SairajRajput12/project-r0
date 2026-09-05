@@ -1,1 +1,37 @@
-<router-outlet />
+@if(appInit.appState === 'loading'){
+  <div class="splash">
+    <div class="splash-content">
+      <div class="splash-logo">🔥</div>
+      <div class="splash-title">KarmaBoard</div>
+      <div class="splash-sub">App is initializing...</div>
+      <div class="loader">
+        <div class="loader-bar"></div>
+      </div>
+    </div>
+  </div>
+}
+
+
+@else if(appInit.appState === 'unavailable'){
+  <div class="splash">
+    <div class="splash-content">
+      <div class="error-code">502</div>
+      <div class="splash-title">Service Unavailable</div>
+      <div class="splash-sub">We're having trouble connecting to the server.</div>
+      <div class="error-detail">The backend service is not responding. Please try again later.</div>
+      <button class="retry-btn" (click)="retry()">
+        🔄 Retry Connection
+      </button>
+    </div>
+  </div>
+}
+@else {
+  <router-outlet />
+}
+<div class="toast-container">
+  @for (toast of toastService.getToasts(); track toast) {
+    <div class="toast" [ngClass]="toast.type">
+      {{ toast.message }}
+    </div>
+  }
+</div>

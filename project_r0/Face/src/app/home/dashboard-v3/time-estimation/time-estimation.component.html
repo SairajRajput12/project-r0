@@ -1,0 +1,78 @@
+<div class="card">
+  <div class="card-head">
+    <div>
+      <div class="card-title">Time Estimation Accuracy</div>
+      <div class="card-sub">Estimated vs actual time taken</div>
+    </div>
+    <div class="clock-icon">🕐</div>
+  </div>
+
+  @if(totalEstimated > 0){
+
+    <div class="summary-row">
+      <div class="summary-item">
+        <div class="summary-label">Total Estimated</div>
+        <div class="summary-val blue">{{ formatMins(totalEstimated) }}</div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="summary-item">
+        <div class="summary-label">Total Actual</div>
+        <div class="summary-val orange">{{ formatMins(totalActual) }}</div>
+      </div>
+      <div class="insight-badge" [ngClass]="isOver ? 'over' : 'under'">
+        {{ isOver ? '+' : '-' }}{{ diffPct }}%
+        {{ isOver ? 'over' : 'under' }}
+      </div>
+    </div>
+
+    <div class="insight-box" [ngClass]="isOver ? 'warn' : 'good'">
+      <span class="insight-icon">{{ isOver ? '⚠️' : '✅' }}</span>
+      <span class="insight-text">{{ insightMessage }}</span>
+    </div>
+
+    @if(taskBreakdown.length){
+      <div class="breakdown">
+        <div class="breakdown-title">Per Task Breakdown</div>
+        @for(task of taskBreakdown; track task.title){
+          <div class="breakdown-item">
+            <div class="breakdown-name" [title]="task.title">
+              {{ task.title.length > 22 ? task.title.slice(0, 22) + '...' : task.title }}
+            </div>
+            <div class="bars">
+              <div class="bar-row">
+                <div class="bar-label">Est</div>
+                <div class="bar-track">
+                  <div class="bar-fill blue-bar"
+                    [style.width.%]="task.estWidth">
+                  </div>
+                </div>
+                <div class="bar-val">{{ formatMins(task.estimated) }}</div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-label">Act</div>
+                <div class="bar-track">
+                  <div class="bar-fill"
+                    [ngClass]="task.isOver ? 'red-bar' : 'green-bar'"
+                    [style.width.%]="task.actWidth">
+                  </div>
+                </div>
+                <div class="bar-val" [ngClass]="task.isOver ? 'red' : 'green'">
+                  {{ formatMins(task.actual) }}
+                </div>
+              </div>
+            </div>
+            <div class="diff-badge" [ngClass]="task.isOver ? 'over' : 'under'">
+              {{ task.isOver ? '+' : '-' }}{{ task.diffPct }}%
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+  } @else {
+    <div class="empty-state">
+      <div class="empty-icon">📭</div>
+      <div class="empty-text">No estimation data available</div>
+    </div>
+  }
+</div>

@@ -1,11 +1,14 @@
 import { Component } from '@angular/core';
-import { CommonModule, NgIf } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
-
+import { AuthServiceService } from '../service/auth.service.service';
+import { LoginResponse, SingupRespose } from '../model/auth.model';
+import { toasterService } from '../../core/services/toaster.service';
+import { Router } from '@angular/router';
 @Component({
   standalone: true,
   selector: 'app-login',
-  imports: [CommonModule, ReactiveFormsModule, NgIf],
+  imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './auth-form.component.html',
   styleUrls: ['./auth-form.component.css']
 })
@@ -16,12 +19,17 @@ export class LoginComponent {
 
   authForm: FormGroup = new FormGroup({
     name: new FormControl('', []),
-    email: new FormControl('', [Validators.required, Validators.email]),
+    email: new FormControl('', [Validators.required, Validators.email, Validators.pattern(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)]),
     password: new FormControl('', [Validators.required]),
-    confirmPassword: new FormControl('', [])
+    confirmPassword: new FormControl('')
   });
 
+  constructor(private authService: AuthServiceService,private toast: toasterService,private router: Router){}
+
   ngOnInit(): void {
+    if(sessionStorage.getItem('authToken')){
+      this.router.navigate(['/home']); 
+    }
   }
 
   get isSignup(): boolean {
@@ -45,18 +53,14 @@ export class LoginComponent {
     this.feedbackMessage = '';
 
     // adjust validators for signup vs login
-    const nameControl = this.authForm.get('name');
     const confirmControl = this.authForm.get('confirmPassword');
 
     if (this.isSignup) {
-      nameControl?.setValidators([Validators.required]);
       confirmControl?.setValidators([Validators.required]);
     } else {
-      nameControl?.clearValidators();
       confirmControl?.clearValidators();
     }
 
-    nameControl?.updateValueAndValidity();
     confirmControl?.updateValueAndValidity();
 
     this.authForm.reset();
@@ -66,46 +70,69 @@ export class LoginComponent {
     if (this.isLoading) {
       return;
     }
-
-    const pw = this.authForm.get('password')?.value;
-    const cpw = this.authForm.get('confirmPassword')?.value;
-
-    if (this.isSignup && pw !== cpw) {
-      this.feedbackMessage = 'Passwords do not match.';
-      return;
-    }
-
-    if (this.authForm.invalid) {
-      this.feedbackMessage = 'Please fill required fields correctly.';
-      return;
-    }
-
-    this.feedbackMessage = '';
     this.isLoading = true;
 
+    if (this.authForm.invalid) {
+      this.toast.showError('Please fill required fields correctly.');
+      return;
+    }
+
+    if(this.isSignup){
+      const pw = this.authForm.get('password')?.value;
+      const cpw = this.authForm.get('confirmPassword')?.value;
+
+      if (this.isSignup && pw !== cpw) {
+        this.isLoading = false; 
+        this.toast.showError('Passwords do not match.');
+        return;
+      }
+
+    }
+         
     setTimeout(() => {
       this.isLoading = false;
-
       const values = this.authForm.value;
-
       if (this.isSignup) {
-        console.log('Signup completed:', values);
-        this.feedbackMessage = 'Account created successfully. Please log in.';
-        this.authType = 'login';
-        this.authForm.patchValue({ password: '', confirmPassword: '' });
+        const {confirmPassword,...payload} = values;  
+        this.authService.singup(payload).subscribe({
+          next: (response: SingupRespose) => {
+            sessionStorage.setItem('authToken',response.data?.token || '')
+            this.toast.showSuccess('Account created successfully. Please log in.');
+            this.authForm.patchValue({ password: '', confirmPassword: '' });
+            this.authType = 'login';
+            this.toggleAuthMode(); 
+            this.router.navigate(['/auth/get-recovery-code'], { state: { recoveryKey: response.recovery_key,source:'auth' } });
+          }, 
+          error: (err) => {
+              console.log(err); 
+          }
+        });
       } else {
-        console.log('Login attempt with:', values.email);
-        this.feedbackMessage = 'Login successful.';
+        const {confirmPassword,...payload} = values; 
+        this.authService.Login(payload).subscribe({
+          next: (response: LoginResponse) => {
+            sessionStorage.setItem('authToken',response.data?.token || ''); 
+            sessionStorage.setItem('userName',response.data?.activityLogin?.metadata?.['name'] || '');
+
+            this.authForm.patchValue({ password: '', confirmPassword: '' });
+            this.toast.showSuccess('Login successful.');
+            this.router.navigate(['/home']);
+          }, 
+          error: (err) => {
+            console.log(err); 
+          }
+        })
       }
+      this.authForm.reset();
     }, 1000);
   }
 
   resetPassword(): void {
     const email = this.authForm.get('email')?.value;
     if (email) {
-      this.feedbackMessage = `Password reset link sent to ${email} (simulated).`;
+      this.toast.showInfo(`Password reset link sent to ${email} (simulated).`);
     } else {
-      this.feedbackMessage = 'Enter your email to reset password.';
+      this.toast.showError('Enter your email to reset password.');
     }
   }
 }

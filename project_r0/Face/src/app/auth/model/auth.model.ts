@@ -36,6 +36,7 @@ export class SingnupData {
     message: string = ''; 
     user: Record<string, any> = {}; 
     activitySignup: ActivityObject = new ActivityObject();
+    token?: string = ''
 }
 
 export class SingupRespose {

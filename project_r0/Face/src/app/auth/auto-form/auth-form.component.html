@@ -5,14 +5,16 @@
   </div>
 
   <form [formGroup]="authForm" (ngSubmit)="authentication()">
-    <div class="form-group" *ngIf="isSignup">
+    <div class="form-group">
       <label for="name">Name</label>
       <input
         type="text"
         id="name"
         formControlName="name"
         placeholder="Full name">
-      <div class="error" *ngIf="authForm.get('name')?.touched && authForm.get('name')?.invalid">Name is required.</div>
+        @if(authForm.get('name')?.touched && authForm.get('name')?.invalid){
+          <div class="error">Name is required.</div>
+        }
     </div>
 
     <div class="form-group">
@@ -22,7 +24,9 @@
         id="email"
         formControlName="email"
         placeholder="e.g. name@company.com">
-      <div class="error" *ngIf="authForm.get('email')?.touched && authForm.get('email')?.invalid">Enter a valid email.</div>
+        @if(authForm.get('email')?.touched && authForm.get('email')?.invalid){
+          <div class="error">Enter a valid email.</div>
+        }
     </div>
 
     <div class="form-group">
@@ -32,27 +36,40 @@
         id="password"
         formControlName="password"
         placeholder="Enter password">
-      <div class="error" *ngIf="authForm.get('password')?.touched && authForm.get('password')?.invalid">Password is required.</div>
+        @if(authForm.get('password')?.touched && authForm.get('password')?.invalid){
+          <ng-container>
+            <div class="error">Enter a valid password (8 characters with letters and numbers).</div>
+          </ng-container>
+        }
     </div>
 
-    <div class="form-group" *ngIf="isSignup">
-      <label for="confirmPassword">Confirm password</label>
-      <input
-        type="password"
-        id="confirmPassword"
-        formControlName="confirmPassword"
-        placeholder="Repeat password">
-      <div class="error" *ngIf="authForm.get('confirmPassword')?.touched && authForm.get('confirmPassword')?.invalid">Confirmation is required.</div>
-    </div>
+    @if(isSignup){
+       <ng-container>
+          <div class="form-group">
+            <label for="confirmPassword">Confirm password</label>
+            <input
+              type="password"
+              id="confirmPassword"
+              formControlName="confirmPassword"
+              placeholder="Repeat password">
+              @if(authForm.get('confirmPassword')?.touched && authForm.get('confirmPassword')?.invalid){
+                <ng-container>
+                  <div class="error">Confirmation is required.</div>
+                </ng-container>
+              }
+          </div>
+       </ng-container>
+    }
 
     <button type="submit" class="login-btn" [disabled]="isLoading || authForm.invalid">
       {{ isLoading ? (isSignup ? 'Creating account...' : 'Signing in...') : submitLabel }}
     </button>
   </form>
-
-  <div class="feedback" *ngIf="feedbackMessage">
-    {{ feedbackMessage }}
-  </div>
+  @if(feedbackMessage){
+    <div class="feedback">
+      {{ feedbackMessage }}
+    </div>
+  }
 
   <div class="extra-links">
     <button type="button" class="forgot-link" (click)="resetPassword()">Forgot password?</button>

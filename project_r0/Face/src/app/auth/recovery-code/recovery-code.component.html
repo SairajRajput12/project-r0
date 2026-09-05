@@ -1,0 +1,17 @@
+<div style="display: flex; flex-direction: column; justify-content: center; gap: 12px; align-items: center;">
+  <p style="margin: 0;">Kindly keep this recovery code with you.!</p>
+  
+  <div style="display: flex; align-items: center; gap: 8px;">
+    <p style="margin: 0; text-align: center; width: 250px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"
+       [title]="recoveryCode">
+      {{ recoveryCode }}
+    </p>
+    
+    <button (click)="copyCode()" 
+            [style.background]="isCopied ? '#10b981' : '#333'"
+            style="cursor: pointer; color: #fff; border: 1px solid #555; padding: 4px 8px; border-radius: 4px; font-size: 12px; transition: background 0.2s;">
+      {{ isCopied ? 'Copied!' : 'Copy' }}
+    </button>
+  </div>
+  <p style="margin: 0; color: white;">This page will expire in {{ timer }} seconds.</p>
+</div>
