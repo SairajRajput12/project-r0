@@ -1,0 +1,360 @@
+<div class="task-detail-page">
+
+  <!-- Top Navigation -->
+  <header class="detail-topbar">
+    <a class="back-link" routerLink="/panel/tasks">
+      <span class="back-icon">‹</span>
+      Back to Tasks
+    </a>
+
+    <div class="top-search">
+      <span class="search-icon">⌕</span>
+      <input type="text" placeholder="Search tasks..." />
+    </div>
+  </header>
+
+  <div class="detail-layout">
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+      <section class="task-card">
+
+        <!-- Task Header -->
+        <div class="task-header">
+          <div class="task-title-section">
+            <div class="task-status-indicator"></div>
+
+            <div>
+             <span class="task-id">TASK #{{ taskDetailObj?.task_id }}</span>
+             @if (isEditing) {
+                <div [formGroup]="taskForm">
+                  <input class="form-control title-input" formControlName="title" placeholder="Task title" />
+                  @if (hasError('title', 'required')) { <small class="field-error">Title is required.</small> }
+                  @if (hasError('title', 'maxlength')) { <small class="field-error">Max 150 characters.</small> }
+                </div>
+              } @else {
+                <h1>{{ taskDetailObj?.title }}</h1>
+              }
+              <p class="task-subtitle">{{ fmtDateTime(taskDetailObj?.created_at) }}</p>s
+            </div>
+          </div>
+          
+          <div class="header-actions">
+            @if (isEditing) {
+              <button class="btn" type="button" (click)="cancelEdit()">Cancel</button>
+              <button class="btn btn-complete" type="button"
+                      [disabled]="isSaving || taskForm.invalid || taskForm.pristine"
+                      (click)="save()">{{ isSaving ? 'Saving…' : 'Save' }}</button>
+            } @else {
+              <button class="btn btn-edit" type="button" (click)="startEdit()">✎ Edit</button>
+              @if (taskDetailObj?.status !== 'COMPLETED') {
+                <button class="btn btn-complete" type="button" (click)="completeTask()">✓ Mark Complete</button>
+              } @else {
+                <button class="btn btn-complete" type="button" disabled>✓ Completed</button>
+              }
+            }
+          </div>
+        </div>
+
+        <!-- Task Metadata -->
+        <div class="task-metadata">
+          @if (isEditing) {
+            <div class="meta-edit" [formGroup]="taskForm">
+              <select class="form-control" formControlName="status">
+                @for (o of statusOptions; track o.value) { <option [ngValue]="o.value">{{ o.label }}</option> }
+              </select>
+              <select class="form-control" formControlName="priority">
+                @for (o of priorityOptions; track o.value) { <option [ngValue]="o.value">{{ o.label }}</option> }
+              </select>
+              <input class="form-control" type="date"  formControlName="duedate" />
+              @if (hasError('duedate', 'required')) { <small class="field-error">Due date is required.</small> }
+            </div>
+          }
+          @else{
+            <span class="meta-badge status-progress">
+              <span class="status-dot"></span>
+              {{ getStatus(taskDetailObj?.status) }}
+            </span>
+
+            <span class="meta-badge priority-low">
+              {{ getPriority(taskDetailObj?.priority) }}
+            </span>
+
+            <span class="meta-item">
+              <span>▦</span>
+              {{ fmtDate(taskDetailObj?.duedate) }}
+            </span>
+          }
+        </div>
+
+        <!-- Tabs -->
+        <mat-tab-group
+          class="detail-mat-tabs"
+          animationDuration="200ms"
+          dynamicHeight
+          mat-stretch-tabs="false"
+          mat-align-tabs="start">
+
+          <!-- Overview -->
+          <mat-tab label="Overview">
+            <ng-template matTabContent>
+              <form [formGroup]="taskForm" (ngSubmit)="save()" novalidate>
+
+                <section class="content-section">
+                  <div class="section-heading"><h2>Description</h2></div>
+
+                  @if (isEditing) {
+                    <app-rich-text-editor
+                      [content]="taskForm.get('description')?.value"
+                      [editable]="true"
+                      (contentChange)="onDescriptionChange($event)">
+                    </app-rich-text-editor>
+                    @if (hasError('description', 'required')) {
+                      <small class="field-error">Description is required.</small>
+                    }
+                    @if (hasError('description', 'maxlength')) {
+                      <small class="field-error">Max 5000 characters.</small>
+                    }
+                    <div class="description-actions">
+                      <button type="button" class="btn btn-complete"
+                              [disabled]="isSaving || taskForm.get('description')?.invalid || taskForm.get('description')?.pristine"
+                              (click)="saveDescription()">
+                        {{ isSaving ? 'Saving…' : 'Save description' }}
+                      </button>
+                    </div>
+                  } @else {
+                    <app-rich-text-editor [content]="taskDetailObj?.description ?? ''" [editable]="false"></app-rich-text-editor>
+                  }
+                </section>
+
+                <section class="content-section">
+                  <div class="section-heading"><h2>Time Tracking</h2></div>
+
+                  <div class="time-grid">
+                    <div class="time-card estimated">
+                      <div class="time-card-header">
+                        <span>Estimated Time</span>
+                        <span class="time-icon">◷</span>
+                      </div>
+                      @if (isEditing) {
+                        <input type="number" min="1" formControlName="estimated_minutes" class="form-control">
+                        @if (hasError('estimated_minutes', 'required')) {
+                          <small class="field-error">Required.</small>
+                        }
+                        @if (hasError('estimated_minutes', 'min') || hasError('estimated_minutes', 'pattern')) {
+                          <small class="field-error">Enter a whole number of at least 1.</small>
+                        }
+                      } @else {
+                        <strong>{{ taskDetailObj?.estimated_minutes }} <small>min</small></strong>
+                      }
+                    </div>
+
+                    <div class="time-card actual">
+                      <div class="time-card-header">
+                        <span>Actual Time</span>
+                        <span class="time-icon">◴</span>
+                      </div>
+                      @if (isEditing) {
+                        <input type="number" min="0" formControlName="actual_minutes" class="form-control">
+                        @if (hasError('actual_minutes', 'required')) {
+                          <small class="field-error">Required.</small>
+                        }
+                        @if (hasError('actual_minutes', 'min') || hasError('actual_minutes', 'pattern')) {
+                          <small class="field-error">Enter a whole number, 0 or more.</small>
+                        }
+                      } @else {
+                        <strong>{{ taskDetailObj?.actual_minutes }} <small>min</small></strong>
+                      }
+                    </div>
+                  </div>
+
+                  <div class="time-progress">
+                    <div class="progress-label">
+                      <span>Time utilization</span>
+                      <strong>{{ utilization | number:'1.0-0' }}%</strong>
+                    </div>
+                    <div class="progress-track">
+                      <div class="progress-fill" [style.width.%]="utilization > 100 ? 100 : utilization"></div>
+                    </div>
+                    <span class="progress-caption">
+                      {{ taskDetailObj?.actual_minutes }} minutes used out of {{ taskDetailObj?.estimated_minutes }} estimated minutes
+                    </span>
+                  </div>
+                </section>
+
+                @if (isEditing) {
+                  <div class="form-actions">
+                    <button type="button" class="btn" (click)="cancelEdit()">Cancel</button>
+                    <button type="submit" class="btn btn-complete" [disabled]="taskForm.invalid || taskForm.pristine">Save</button>
+                  </div>
+                }
+              </form>
+            </ng-template>
+          </mat-tab>
+
+          <!-- Notes -->
+          <mat-tab>
+            <ng-template mat-tab-label>
+              Notes
+              <!-- <span class="tab-count">{{ taskDetailObj?.notes?.length || 0 }}</span> -->
+            </ng-template>
+
+            <ng-template matTabContent>
+              <section class="content-section notes-section">
+                <div class="section-heading">
+                  <h2>Task Notes</h2>
+                  <button class="btn btn-add-note" type="button" (click)="startAddNote()">+ Add Note</button>
+                </div>
+
+                <ng-template #noteEditor>
+                  <form class="note-card note-edit" [formGroup]="noteForm" (ngSubmit)="saveNote()" novalidate>
+                    <input class="form-control" formControlName="title" placeholder="Note title" />
+                    @if (noteForm.controls.title.touched && noteForm.controls.title.invalid) {
+                      <small class="field-error">Title is required (max 100).</small>
+                    }
+                     <app-rich-text-editor
+                      [content]="noteForm.get('content')?.value || ''"
+                      [editable]="true"
+                      (contentChange)="onContentChange($event)">
+                    </app-rich-text-editor>
+                    @if (noteForm.controls.content.touched && noteForm.controls.content.invalid) {
+                      <small class="field-error">Content is required (max 2000).</small>
+                    }
+                    <div class="form-actions">
+                      <button type="button" class="btn" (click)="cancelNoteEdit()">Cancel</button>
+                      <button type="submit" class="btn btn-complete"
+                              [disabled]="isSavingNote || noteForm.invalid || noteForm.pristine">
+                        {{ isSavingNote ? 'Saving…' : 'Save note' }}
+                      </button>
+                    </div>
+                  </form>
+                </ng-template>
+
+                @if (editingNoteIndex === -1) {
+                  <ng-container [ngTemplateOutlet]="noteEditor"></ng-container>
+                }
+
+                @for (note of taskDetailObj?.notes; track $index) {
+                  @if (editingNoteIndex === $index) {
+                    <ng-container [ngTemplateOutlet]="noteEditor"></ng-container>
+                  } @else {
+                    <article class="note-card">
+                      <div class="note-header">
+                        <div class="note-icon">N</div>
+                        <div class="note-heading">
+                          <h3>{{ note.title }}</h3>
+                          <span>{{ fmtDate(note.created_at, { day: 'numeric', month: 'long', year: 'numeric' }) }}</span>
+                        </div>
+                        <button class="note-menu" type="button" title="Edit note"
+                                (click)="startNoteEdit(note, $index)">✎</button>
+                        <button class="note-menu delete-note" type="button" title="Delete note"
+                                (click)="deleteNote(note, $index)">🗑</button>
+                      </div>
+                      <app-rich-text-editor style="margin: 12px !important" [content]="note?.content || ''" [editable]="false"></app-rich-text-editor>
+                    </article>
+                  }
+                } @empty {
+                  @if (editingNoteIndex !== -1) {
+                    <p class="no-notes-text">No notes added yet.</p>
+                  }
+                }
+              </section>
+            </ng-template>
+          </mat-tab>
+        </mat-tab-group>
+
+        <!-- Timestamps -->
+        <section class="timestamp-section">
+          <div class="timestamp-item">
+            <span class="timestamp-label">Created At</span>
+            <strong>{{ fmtDate(taskDetailObj?.created_at, { day: 'numeric', month: 'long', year: 'numeric' }) }}</strong>
+            <small>{{ fmtTime(taskDetailObj?.created_at) }}</small>
+          </div>
+
+          <div class="timestamp-item">
+            <span class="timestamp-label">Last Updated</span>
+            <strong>{{ fmtDate(taskDetailObj?.updated_at, { day: 'numeric', month: 'long', year: 'numeric' }) }}</strong>
+            <small>{{ fmtTime(taskDetailObj?.updated_at) }}</small>
+          </div>
+        </section>
+
+      </section>
+    </main>
+
+    <!-- Right Sidebar -->
+    <aside class="right-sidebar">
+
+      <!-- Task Information -->
+      <section class="side-card">
+        <h2>Task Information</h2>
+
+        <div class="info-item">
+          <span class="info-label">Task ID</span>
+          <strong>#{{ taskDetailObj?.task_id }}</strong>
+        </div>
+
+        <div class="info-item">
+          <span class="info-label">Status</span>
+          <span class="info-value status-text">{{ getStatus(taskDetailObj?.status) }}</span>
+        </div>
+
+        <div class="info-item">
+          <span class="info-label">Priority</span>
+          <span class="info-value priority-text">{{ getPriority(taskDetailObj?.priority) }}</span>
+        </div>
+
+        <div class="info-item">
+          <span class="info-label">Due Date</span>
+          <strong>{{ fmtDate(taskDetailObj?.duedate, { day: 'numeric', month: 'long', year: 'numeric' }) }}</strong>
+        </div>
+
+        <div class="info-item">
+          <span class="info-label">Estimated</span>
+          <strong>{{ taskDetailObj?.estimated_minutes }} minutes</strong>
+        </div>
+
+        <div class="info-item">
+          <span class="info-label">Actual</span>
+          <strong>{{ taskDetailObj?.actual_minutes }} minutes</strong>
+        </div>
+      </section>
+
+      <!-- Quick Actions -->
+      <section class="side-card quick-actions">
+        <h2>Quick Actions</h2>
+
+        <button class="quick-action-btn" type="button" (click)="startEdit()">
+          <span>✎</span>
+          Edit Task
+        </button>
+
+        @if(taskDetailObj?.status !== 'COMPLETED') {
+          <button class="quick-action-btn" type="button" (click)="completeTask()">
+            <span>✓</span>
+            Mark Complete
+          </button>
+        } @else {
+          <button class="quick-action-btn" type="button" disabled>
+            <span>✓</span>
+            Completed
+          </button>
+        }
+
+        <button class="quick-action-btn" type="button" (click)="startEdit()">
+          <span>◷</span>
+          Add Time
+        </button>
+
+        <button class="quick-action-btn delete-action" type="button"
+                [disabled]="isDeleting"
+                (click)="deleteTask()">
+          <span>▤</span>
+          {{ isDeleting ? 'Deleting…' : 'Delete Task' }}
+        </button>
+      </section>
+
+    </aside>
+
+  </div>
+</div>

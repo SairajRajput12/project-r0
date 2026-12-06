@@ -16,11 +16,13 @@ export const corsOptions = {
         return callback(new Error("CORS origin not allowed"));
     },
 
+    credentials: true, 
+
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
 
     allowedHeaders: [
-        "Content-Type",
         "Authorization",
+        "Content-Type",
         "X-Request-ID"
     ]
 };

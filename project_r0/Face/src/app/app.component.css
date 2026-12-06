@@ -122,3 +122,12 @@
   border-color: #f5a623;
 }
 
+.main-content,
+.content-area,
+.page-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}

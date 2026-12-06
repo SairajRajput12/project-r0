@@ -1,8 +1,10 @@
 import prisma from '../../config/prisma.js';
 import focusSessionRepository from './focus.repository.js';
 import userRepository from '../auth/user.repository.js';
+import taskRepository from '../task/task.repository.js';
 import { AppError } from '../../shared/utils/error.js';
-import { getCurrentUTCTime } from '../../shared/utils/utils.js';
+import { getCurrentUTCTime, getUTCDate } from '../../shared/utils/utils.js';
+import metricsRepository from '../metrics/metrics.repository.js';
 
 
 const FocusService = {
@@ -16,7 +18,16 @@ const FocusService = {
     const startTime = new Date(getCurrentUTCTime());
 
     try {
-        const result = await prisma.$transaction(async (tx) => {
+      const result = await prisma.$transaction(async (tx) => {
+
+      // Verify the task belongs to the requesting user
+      const task = await taskRepository.getTaskById(Number(taskId), Number(userId), tx);
+      if (!task) {
+        throw new AppError(
+          'Task not found or does not belong to you.',
+          403
+        );
+      }
 
             const newSession =
                 await focusSessionRepository.startSession(
@@ -31,12 +42,14 @@ const FocusService = {
             const focusActivity =
                 await userRepository.storeUserActivityLog(
                     {
-                        entity_type: "USER",
+                        entity_type: "FOCUS",
                         entity_id: Number(userId),
                         action: "START_SESSION",
+                        userId: Number(userId) ,
                         metadata: {
                             taskId: Number(taskId),
-                            startTime: newSession.startTime
+                            startTime: newSession.startTime, 
+                            mode: data.mode || "custom"
                         }
                     },
                     tx
@@ -156,6 +169,10 @@ const FocusService = {
           );
         }
 
+        // Update daily metrics focusDuration for the user
+        const today = getUTCDate();
+        await metricsRepository.updateFocusDuration(Number(userId), today, duration, tx);
+
         /*
          * Store activity after successful update.
          */
@@ -164,6 +181,7 @@ const FocusService = {
             entity_type: 'USER',
             entity_id: Number(userId),
             action: 'STOP_SESSION',
+            userId: Number(userId), 
             metadata: {
               taskId: session.taskId,
               startTime: session.startTime,

@@ -5,14 +5,20 @@ const notesRepository = {
     addNote: async(data,db=prisma) => {
         return await db.notes.create({data}); 
     }, 
-    updateNote: async(note_id,data,db=prisma) => {
+    updateNote: async(note_id,data,userId,db=prisma) => {
         return await db.notes.update({
-            where: { id: parseInt(note_id) },
+            where: {
+                id: parseInt(note_id),
+                userId: parseInt(userId)
+            },
             data: data
         });
     }, 
-    getNotesByTaskId: async(task_id, { skip = 0, take = 20, fromDate, toDate } = {}, db=prisma) => {
-        const where = {task_id: parseInt(task_id)};
+    getNotesByTaskId: async(task_id, userId, { skip = 0, take = 20, fromDate, toDate } = {}, db=prisma) => {
+        const where = {
+            task_id: parseInt(task_id),
+            userId: parseInt(userId)
+        };
         
         if (fromDate || toDate) {
             where.created_at = {};
@@ -31,14 +37,20 @@ const notesRepository = {
             take
         });
     }, 
-    getNoteById: async(note_id,db=prisma) => {
-        return await db.notes.findUnique({
-            where: {id: parseInt(note_id)}
+    getNoteById: async(note_id,userId,db=prisma) => {
+        return await db.notes.findFirst({
+            where: {
+                id: parseInt(note_id),
+                userId: parseInt(userId)
+            }
         }); 
     },
-    deleteNote: async(note_id,db=prisma) => {
+    deleteNote: async(note_id,userId,db=prisma) => {
         return await db.notes.delete({
-            where: {id: parseInt(note_id)}
+            where: {
+                id: parseInt(note_id),
+                userId: parseInt(userId)
+            }
         }); 
     }, 
     storeActivity: async(data,db=prisma) => {
@@ -52,4 +64,4 @@ const notesRepository = {
     }
 }
 
-export default notesRepository; 
+export default notesRepository;

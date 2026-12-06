@@ -1,16 +1,17 @@
 import z from "zod";
 
 export const startFocusSession = z.object({
-    taskId: z.number().min(1)
+    taskId: z.coerce.number().int().min(1), 
+    mode: z.coerce.string().optional().default("custom")
 });
 
 export const getSessionViaTaskId = z.object({
-    taskId: z.coerce.number().min(1),
+    taskId: z.coerce.number().int().min(1),
 });
 
 export const getSessionsByUserSchema = z.object({
-    page: z.coerce.number().int().min(1).default(1),
-    limit: z.coerce.number().int().min(1).max(100).default(20),
+    page: z.coerce.number().int().min(1).optional().default(1),
+    limit: z.coerce.number().int().min(1).max(100).optional().default(20),
     fromDate: z.coerce.date().optional(),
     toDate: z.coerce.date().optional()
 }).refine((data) => {
@@ -22,9 +23,9 @@ export const getSessionsByUserSchema = z.object({
 });
 
 export const getSessionsByTaskIdSchema = z.object({
-    taskId: z.coerce.number().min(1),
-    page: z.coerce.number().int().min(1).default(1),
-    limit: z.coerce.number().int().min(1).max(100).default(20),
+    taskId: z.coerce.number().int().min(1),
+    page: z.coerce.number().int().min(1).optional().default(1),
+    limit: z.coerce.number().int().min(1).max(100).optional().default(20),
     fromDate: z.coerce.date().optional(),
     toDate: z.coerce.date().optional()
 }).refine((data) => {

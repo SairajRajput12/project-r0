@@ -1,0 +1,158 @@
+<section class="login-page">
+  <mat-card class="login-card">
+    <mat-card-header>
+      <mat-card-title>Welcome back</mat-card-title>
+      <mat-card-subtitle>{{mode() === 'login' ? 'Sign in' : 'Create account'}} to continue</mat-card-subtitle>
+    </mat-card-header>
+
+    <div class="mode-switch" aria-label="Authentication mode switch">
+      <button
+        type="button"
+        class="mode-btn"
+        [class.active]="mode() === 'login'"
+        (click)="changeMode('login')"
+      >
+        Login
+      </button>
+      <button
+        type="button"
+        class="mode-btn"
+        [class.active]="mode() === 'signup'"
+        (click)="changeMode('signup')"
+      >
+        Sign Up
+      </button>
+    </div>
+
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="login-form">
+        <div class="custom-field" [class.invalid]="form.controls.username.touched && form.controls.username.invalid">
+          <label for="username">User name <span>*</span></label>
+          <div class="input-shell">
+            <input
+              id="username"
+              type="text"
+              formControlName="username"
+              placeholder="User name"
+              autocomplete="username"
+            />
+            <svg class="field-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5Z"/>
+            </svg>
+          </div>
+
+          @if(form.controls.username.hasError('required') && form.controls.username.touched){
+            <small>
+              User name is required
+            </small>
+          }
+
+          @if(form.controls.username.hasError('minlength') && form.controls.username.touched){
+            <small>
+              Minimum 3 characters
+            </small>
+          }
+
+          @if(form.controls.username.hasError('pattern') && form.controls.username.touched){
+            <small>
+              User name can only contain letters, numbers, and underscores
+            </small>
+          }
+        </div>
+        
+
+        <div class="custom-field" [class.invalid]="form.controls.email.touched && form.controls.email.invalid">
+          <label for="email">Email <span>*</span></label>
+          <div class="input-shell">
+            <input
+              id="email"
+              type="email"
+              formControlName="email"
+              placeholder="Email"
+              autocomplete="email"
+            />
+            <svg class="field-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 6.75A2.75 2.75 0 0 1 5.75 4h12.5A2.75 2.75 0 0 1 21 6.75v10.5A2.75 2.75 0 0 1 18.25 20H5.75A2.75 2.75 0 0 1 3 17.25V6.75Zm2.2-.25 6.8 5.2 6.8-5.2H5.2Zm13.05 2.07-5.87 4.5a1.25 1.25 0 0 1-1.56 0L5.75 8.57v8.68c0 .41.34.75.75.75h10.99a.75.75 0 0 0 .75-.75V8.57Z"/>
+            </svg>
+          </div>
+          @if(form.controls.email.hasError('required') && form.controls.email.touched){
+            <small>
+              Email is required
+            </small>
+          }
+
+          @if(form.controls.email.hasError('email') && form.controls.email.touched){
+            <small>
+              Please enter a valid email
+            </small>
+          }
+
+          @if(form.controls.email.hasError('pattern') && form.controls.email.touched){
+            <small>
+              Please enter a valid email format
+            </small>
+          }
+        </div>
+
+        <div
+          class="custom-field"
+          [class.invalid]="form.controls.password.touched && form.controls.password.invalid"
+        >
+          <label for="password">Password <span>*</span></label>
+          <div class="input-shell">
+            <input
+              id="password"
+              [type]="hidePassword ? 'password' : 'text'"
+              formControlName="password"
+              placeholder="Password"
+              autocomplete="current-password"
+            />
+            <button
+              type="button"
+              class="password-toggle-btn"
+              (click)="togglePasswordVisibility()"
+              [attr.aria-label]="hidePassword ? 'Show password' : 'Hide password'"
+            >
+              <svg class="toggle-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path *ngIf="hidePassword" d="M12 5c5.4 0 9.9 3.4 11 7-1.1 3.6-5.6 7-11 7S2.1 15.6 1 12c1.1-3.6 5.6-7 11-7Zm0 2.2A4.8 4.8 0 1 0 12 17.8 4.8 4.8 0 0 0 12 7.2Zm0 2.1a2.7 2.7 0 1 1 0 5.4 2.7 2.7 0 0 1 0-5.4Z"/>
+                <path *ngIf="!hidePassword" d="M2.3 2.3 1 3.6l3.1 3.1A13.7 13.7 0 0 0 1 12c1.1 3.6 5.6 7 11 7 2.4 0 4.6-.6 6.5-1.7l2.5 2.5 1.3-1.3-18.9-18.9ZM12 7.2c1.6 0 3.1.6 4.2 1.7l-1.4 1.4A2.7 2.7 0 0 0 12 9.3c-1.1 0-2.1.6-2.6 1.5L8 11.1A4.8 4.8 0 0 1 12 7.2Zm.4 7.2c-.2 0-.4 0-.6-.1l1.7-1.7c.3.2.6.4.7.7l-1.8 1.1Zm8.6-2.4c-1 2-4.9 4.8-9.1 4.8-1.3 0-2.5-.3-3.6-.7l2.6-2.6A2.7 2.7 0 0 1 12 14.7c1.5 0 2.7 1.2 2.7 2.7 0 .3-.1.7-.2 1l2.6 2.6c1.5-1 2.7-2.2 3.7-3.6Z"/>
+              </svg>
+            </button>
+          </div>
+
+          @if(form.controls.password.hasError('required') && form.controls.password.touched){
+            <small>
+              Password is required
+            </small>
+          }
+
+          @if(form.controls.password.hasError('minlength') && form.controls.password.touched){
+            <small>
+              Minimum 6 characters
+            </small>
+          }
+
+          @if(form.controls.password.hasError('pattern') && form.controls.password.touched){
+            <small>
+              Password must include letters and numbers
+            </small>
+          }
+        </div>
+
+
+        <button
+          [disabled]="form.invalid"
+          mat-raised-button
+          class="login-button"
+          type="submit"
+        >
+          {{mode() === 'login' ? 'Sign In' : 'Sign Up'}}
+        </button>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</section>
+
+@if (isLoading()) {
+  <app-material-loader />
+}

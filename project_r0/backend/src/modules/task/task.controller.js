@@ -1,11 +1,15 @@
 import taskService from "./task.service.js"; 
 
 export const taskCreationController = async (req,res,next) => {
-    req.body.userId = req.user.userId; 
-    const task = await taskService.taskAdditionOrUpdationService(req.body); 
+    const userId = req.user.userId;
+    const taskData = {
+        ...req.validated.body,
+        userId
+    };
+    const task = await taskService.taskAdditionOrUpdationService(taskData, userId); 
     // Determine status code: 201 for Created, 200 for Updated
-    const statusCode = req.body.task_id ? 200 : 201;
-    const actionLabel = req.body.task_id ? "updated" : "created";
+    const statusCode = taskData.task_id ? 200 : 201;
+    const actionLabel = taskData.task_id ? "updated" : "created";
     res.status(statusCode).json({
         success: true,
         message: `Task ${actionLabel} successfully`,
@@ -28,7 +32,7 @@ export const getTasksController = async (req, res, next) => {
     if (!tasks || tasks.length === 0) {
         return res.status(200).json({
             success: true,
-            message: 'No Task Found',
+            message: 'No tasks? Bro, it is giving empty 💀',
             count: 0,
             page,
             limit,
@@ -45,7 +49,7 @@ export const getTasksController = async (req, res, next) => {
     
     res.status(200).json({
         success: true,
-        message: 'Task(s) fetched successfully',
+        message: 'Tasks loaded. We are so back 🔥',
         count: totalItems,
         page,
         limit,
@@ -70,7 +74,7 @@ export const getTaskDetailsController = async (req, res, next) => {
     if (!task) {
         return res.status(204).json({
             success: true,
-            message: 'No Task Found'
+            message: 'No tasks? Bro, its giving empty 💀'
         });
     }
         

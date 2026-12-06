@@ -21,4 +21,27 @@ const storeUserActivityLog = (data, db = prisma) => {
     return db.activityLog.create({ data: normalizedData });
 };
 
-export default { findByEmail, createUser, storeUserActivityLog };
+const findById = async (userId, db = prisma) => {
+  return db.user.findUnique({
+    where: { userId: Number(userId) }
+  });
+};
+
+const updateMetadata = async (userId, metadata, db = prisma) => {
+  return db.user.update({
+    where: { userId: Number(userId) },
+    data: { metadata },
+    select: {
+      userId: true,
+      metadata: true
+    }
+  });
+};
+
+export default {
+  findByEmail,
+  findById,
+  createUser,
+  updateMetadata,
+  storeUserActivityLog
+};

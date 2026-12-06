@@ -9,15 +9,35 @@ import globalRoutes from './modules/global/global.routes.js';
 import focusRoutes from './modules/focus/focus.routes.js';
 import errorHandler from './shared/middleware/error.middleware.js';
 import requestLogger from './shared/middleware/requestLogger.middleware.js';
+import activityRoutes from './modules/activity/activity.route.js'
 import { apiRateLimiter, focusRateLimiter,metricsRateLimiter} from './shared/middleware/rateLimit.middleware.js';
 import helmet from "helmet";
 import { corsOptions } from "./config/cors.config.js";
 import bodyParser from 'body-parser'; 
+import cookieParser from 'cookie-parser';
+
 const app = express();
+app.disable('etag');
+
+app.use((req, res, next) => {
+  if (req.path === '/api' || req.path.startsWith('/api/')) {
+    // Ignore conditional-GET headers; these dynamic endpoints must return 200 with a body.
+    delete req.headers['if-none-match'];
+    delete req.headers['if-modified-since'];
+
+    res.set({
+      'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0',
+      'Pragma': 'no-cache',
+      'Expires': '0'
+    });
+    res.removeHeader('ETag');
+  }
+  next();
+});
+
 app.use(helmet()); 
 app.use(cors(corsOptions));
-
-
+app.use(cookieParser());
 app.use(requestLogger);
 
 const REQUEST_BODY_LIMIT_BYTES = 1024 * 1024; 
@@ -55,7 +75,7 @@ app.use('/api/metrics',metricsRateLimiter,MetricRoutes);
 app.use('/api/rule-engine',apiRateLimiter,RuleRoutes); 
 app.use('/api/focus',apiRateLimiter,focusRateLimiter,focusRoutes);
 app.use('/api',apiRateLimiter, globalRoutes);
-
+app.use('/api/activitylog',apiRateLimiter,activityRoutes)
 app.get('/api/health', (req, res) => {
   req.log.info('Health check endpoint called');
   res.status(200).send('OK');

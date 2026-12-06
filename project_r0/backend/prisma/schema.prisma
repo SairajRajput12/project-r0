@@ -15,8 +15,12 @@ model User {
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
   recovery_key  String
+  metadata      Json?
   focusSessions FocusSession[]
   tasks         Task[]
+  notes         Notes[]
+  activityLogs  ActivityLog[]
+  sessions      Session[]
 }
 
 model Task {
@@ -34,17 +38,21 @@ model Task {
   focusSessions     FocusSession[]
   notes             Notes[]
   user              User           @relation(fields: [userId], references: [userId])
+
   @@index([userId, created_at])
 }
 
 model Notes {
   id         Int      @id @default(autoincrement())
   task_id    Int?
+  userId     Int
   title      String
   content    String
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
-  task       Task? @relation(fields: [task_id], references: [task_id])
+  task       Task?    @relation(fields: [task_id], references: [task_id])
+  user       User     @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
   @@index([task_id, created_at])
 }
 
@@ -57,6 +65,7 @@ model FocusSession {
   duration  Int?
   task      Task      @relation(fields: [taskId], references: [task_id])
   user      User      @relation(fields: [userId], references: [userId])
+
   @@index([userId, endTime])
 }
 
@@ -65,7 +74,7 @@ model DailyMetric {
   userId         Int
   date           DateTime
   completedTasks Int
-  pendintTasks   Int
+  pendingTasks   Int
   overdueTasks   Int
   focusDuration  Int
 
@@ -74,9 +83,11 @@ model DailyMetric {
 
 model ActivityLog {
   id          Int      @id @default(autoincrement())
+  userId      Int?
   entity_type String
   entity_id   Int
   action      String
+  user        User?    @relation(fields: [userId], references: [userId])
   timestamp   DateTime @default(now())
   metadata    Json?
 }
@@ -89,4 +100,18 @@ model PerformanceRule {
   action      String
   is_active   Boolean  @default(true)
   created_at  DateTime @default(now())
+}
+
+model Session {
+  sessionId String   @id @default(uuid())
+  tokenHash String   @unique
+  userId    Int
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
 }

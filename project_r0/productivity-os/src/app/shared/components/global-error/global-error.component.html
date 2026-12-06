@@ -1,0 +1,18 @@
+<div class="error-page">
+  <div class="error-card">
+    <div class="error-code">{{ code }}</div>
+
+    <svg class="error-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.5 9.5l5 5M14.5 9.5l-5 5" />
+    </svg>
+
+    <h1 class="error-title">{{ title }}</h1>
+    <p class="error-message">{{ message }}</p>
+
+    <div class="error-actions">
+      <a class="btn primary" [routerLink]="homeLink">Go to Dashboard</a>
+      <button class="btn ghost" type="button" (click)="reload()">Try Again</button>
+    </div>
+  </div>
+</div>

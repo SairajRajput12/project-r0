@@ -1,0 +1,340 @@
+<div class="focus-page">
+
+  <!-- Page Header -->
+  <header class="focus-header">
+    <div>
+      <h1>Focus</h1>
+      <p>Block distractions. Get more done.</p>
+    </div>
+
+    <div class="focus-date" (click)="datePicker.showPicker()">
+      <span>📅</span>
+      <span>{{ selectedDateLabel() }}</span>
+      <input
+        #datePicker
+        class="date-anchor"
+        type="date"
+        [value]="selectedDate()"
+        (change)="onDateChange($any($event.target).value)" />
+    </div>
+  </header>
+
+  <!-- Focus Modes -->
+  <div class="focus-modes">
+    <button class="mode-btn" [class.active]="currentFocusMode() === 'pomodro'"
+        [disabled]="hasActiveSession()" (click)="setMode('pomodro')">⏱ Pomodoro</button>
+    <button class="mode-btn" [class.active]="currentFocusMode() === 'deepWork'"
+        [disabled]="hasActiveSession()" (click)="setMode('deepWork')">💻 Deep Work</button>
+    <button class="mode-btn" [class.active]="currentFocusMode() === 'custom'"
+        [disabled]="hasActiveSession()" (click)="setMode('custom')">⚙ Custom</button>
+  </div>
+
+  <!-- Main Content -->
+  <div class="focus-layout">
+
+    <!-- Left: Timer -->
+    <section class="timer-section">
+
+      <div class="timer-card" #timerCard>
+
+        <div class="timer-top">
+          <span class="session-label">
+            {{ hasActiveSession() ? 'ACTIVE FOCUS SESSION' : 'FOCUS SESSION' }}
+          </span>
+          <button class="icon-btn" (click)="toggleFullscreen(timerCard)"
+                  [title]="isFullscreen() ? 'Exit fullscreen' : 'Fullscreen'">
+            {{ isFullscreen() ? '✕' : '⛶' }}
+          </button>
+        </div>
+
+        <!-- Selected Task -->
+        <div class="selected-task">
+          <span class="task-icon">✓</span>
+          <div>
+            <small>FOCUSING ON</small>
+            <strong>
+              @if (activeFocusSession(); as session) {
+                Task #{{ session.taskId }}
+              } @else {
+                No active task
+              }
+            </strong>
+          </div>
+          @if (hasActiveSession()) {
+            <button class="clear-task" title="Stop focus" [disabled]="isBusy()" (click)="triggerFocus()">×</button>
+          }
+        </div>
+
+        <!-- Timer -->
+        <div class="timer-container">
+          <div class="timer-ring">
+            <svg viewBox="0 0 240 240">
+              <circle class="timer-track" cx="120" cy="120" r="105" />
+              <circle class="timer-progress" cx="120" cy="120" r="105"
+                      [style.stroke-dasharray]="circumference"
+                      [style.stroke-dashoffset]="ringOffset()" />
+            </svg>
+
+            <div class="timer-content">
+              <span class="timer-icon">{{ modeIcon() }}</span>
+              <h2>
+                @if(!hasActiveSession()){
+                  @switch (currentFocusMode()) {
+                    @case ('pomodro') {{{ timerLabel() }} }
+                    @case ('deepWork') { 60:00 }
+                    @default { 00:00 }
+                  }
+                }
+                @else {
+                  <h2>{{ timerDisplay() }}</h2>
+                }
+              </h2>
+              <p>{{ modeLabel() }} Focus Session</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Timer Controls -->
+        <div class="timer-controls">
+          <button class="start-btn" [disabled]="isBusy() || isLoadingSessions()" (click)="triggerFocus()">            
+            {{ hasActiveSession() ? '■ Stop Focus' : '▶ Start Focus' }}
+          </button>
+          <button class="reset-btn" [disabled]="isBusy() || isLoadingSessions()" 
+            [title]="hasActiveSession() ? 'Restart session' : 'Reset'"
+            (click)="resetTimer()">↻</button>
+        </div>
+
+        <div class="timer-hint">
+          Stay focused on one task at a time.
+        </div>
+
+      </div>
+
+      <!-- Statistics -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-icon">◷</span>
+          @if (isLoadingSessions()) {
+            <span class="sk sk-stat-value"></span>
+            <span class="sk sk-stat-label"></span>
+          } @else {
+            <h3>{{ focusTimeLabel() }}</h3>
+            <p>Focus Time</p>
+          }
+        </div>
+
+        <div class="stat-card" [title]="'Focus time vs ' + dailyGoalMinutes / 60 + 'h daily goal'">
+          <span class="stat-icon">🏆</span>
+          <div class="stat-info">
+            <h3>{{ focusScore() }}%</h3>
+            <p>Focus Score</p>
+            <div class="stat-bar"><i [style.width.%]="focusScore()"></i></div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Right: Today's Tasks -->
+    <aside class="tasks-panel">
+
+      <div class="panel-header">
+        <div>
+          <h2>{{ panelTitle() }}</h2>
+          <p>
+            @if (filterByDate()) { Due on {{ fmtDate(selectedDate()) }} }
+            ·
+            <button type="button" class="date-filter-chip" (click)="filterByDate.set(!filterByDate())">
+              {{ filterByDate() ? 'Show all' : 'Filter by date' }}
+            </button>
+          </p>
+        </div>
+        @if (isLoadingTasks()) {
+          <span class="sk sk-chip"></span>
+        } @else {
+          <span class="task-total">{{ pendingTasks().length }} Pending</span>
+        }
+      </div>
+
+      <!-- Search / Filter -->
+      <div class="task-toolbar">
+        <input
+          type="text"
+          placeholder="Search today's tasks..."
+          [value]="searchQuery()"
+          (input)="searchQuery.set($any($event.target).value)"
+        />
+
+        <div class="task-filter">
+          <button class="filter-btn" [class.active]="priorityFilter() !== 'all'"
+                  title="Filter by priority" (click)="showFilter.set(!showFilter())">☷</button>
+
+          @if (showFilter()) {
+            <div class="filter-backdrop" (click)="showFilter.set(false)"></div>
+            <div class="filter-menu">
+              @for (opt of priorityOptions; track opt.value) {
+                <button type="button" [class.selected]="priorityFilter() === opt.value"
+                        (click)="setPriorityFilter(opt.value)">{{ opt.label }}</button>
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Task List -->
+      <div class="task-list">
+        @if(isLoadingTasks()){
+          @for (i of [1, 2, 3]; track i) {
+            <div class="focus-task focus-task--skeleton">
+              <div class="task-card-header">
+                <span class="sk sk-badge"></span>
+                <span class="sk sk-status"></span>
+              </div>
+              <span class="sk sk-task-title"></span>
+              <div class="task-meta">
+                <span class="sk sk-meta"></span>
+                <span class="sk sk-meta"></span>
+              </div>
+              <span class="sk sk-btn"></span>
+            </div>
+          }
+        }
+        @else{
+          @for (task of pendingTasks(); track task.task_id) {
+            <div
+              class="focus-task"
+              [class.selected]="selectedTask()?.task_id === task.task_id">
+
+              <div class="task-card-header">
+                <span
+                  class="priority"
+                  [class.high]="getPriorityClass(task.priority) === 'high'"
+                  [class.medium]="getPriorityClass(task.priority) === 'medium'"
+                  [class.low]="getPriorityClass(task.priority) === 'low'">
+                  {{ getPriorityLabel(task.priority) }}
+                </span>
+                <span class="task-status">{{ getStatusLabel(task.status) }}</span>
+              </div>
+
+              <h3>{{ task.title }}</h3>
+              <!-- <p>{{ task.plainDescription || task.plainDescription }}</p> -->
+
+              <div class="task-meta">
+                <span>⏱ {{ task.estimated_minutes }} min</span>
+                <span>📅 {{ fmtDate(task.duedate)}}</span>
+              </div>
+
+              <button
+                class="select-task-btn"
+                [class.selected-btn]="selectedTask()?.task_id === task.task_id"
+                (click)="selectedTask.set(task)">
+                {{ selectedTask()?.task_id === task.task_id ? '✓ Selected for Focus' : '+ Select Task' }}
+              </button>
+
+            </div>
+          } @empty {
+            <div class="focus-task">
+              <h3>No pending tasks</h3>
+              <p>{{ filterByDate() ? 'No tasks due on this date.' : 'There are no tasks matching your search.' }}</p>
+            </div>
+          }
+        }
+      </div>
+
+      <!-- Completed Tasks -->
+      <div class="completed-section">
+
+        <div class="completed-header">
+          <h3>Completed</h3>
+          @if (!isLoadingTasks()) {
+            <span>{{ completedTasks().length }} Task{{ completedTasks().length === 1 ? '' : 's' }}</span>
+          }
+        </div>
+        @if (isLoadingTasks()) {
+          @for (i of [1, 2]; track i) {
+            <div class="completed-task">
+              <span class="sk sk-circle"></span>
+              <div class="sk-col">
+                <span class="sk sk-line"></span>
+                <span class="sk sk-line short"></span>
+              </div>
+            </div>
+          }
+        } @else {
+          @for (task of completedTasks(); track task.task_id) {
+            <div class="completed-task">
+              <span class="completed-check">✓</span>
+              <div>
+                <strong>{{ task.title }}</strong>
+                <small>Completed · {{ fmtDate(task.updated_at)  }}</small>
+              </div>
+            </div>
+          } @empty {
+            <div class="completed-task">
+              <span class="completed-check">○</span>
+              <div>
+                <strong>No completed tasks</strong>
+              </div>
+            </div>
+          }
+        }
+      </div>
+
+      <button class="view-tasks-btn" (click)="goToTasks()">View All Tasks →</button>
+
+    </aside>
+
+  </div>
+
+  <!-- Focus History -->
+  <section class="history-section">
+
+    <div class="history-header">
+      <div>
+        <h2>Recent Focus Sessions</h2>
+        <p>Your latest productivity sessions.</p>
+      </div>
+    </div>
+
+    <div class="history-list">
+      @if (isLoadingSessions()) {
+        @for (i of [1, 2, 3, 4]; track i) {
+          <div class="history-item">
+            <span class="sk sk-circle"></span>
+            <div class="history-info">
+              <span class="sk sk-line w40"></span>
+              <span class="sk sk-line short"></span>
+            </div>
+            <span class="sk sk-chip"></span>
+          </div>
+        }
+      }
+      @else{
+        @for (session of focusSessions()?.data ?? []; track session.id) {
+          <div class="history-item">
+            <span class="history-check">{{ session.endTime ? '✓' : '●' }}</span>
+            <div class="history-info">
+              <strong>Focus #{{ session.id }}</strong>
+              <small>
+                {{ fmtDate(session.startTime) }}
+                @if (session.endTime) { · {{ fmtDate(session.endTime) }} }
+              </small>
+            </div>
+            <span class="history-duration">
+              {{ (session.duration) ?  (session.duration + " sec")  : (session.endTime ? '-' : 'Active') }}
+            </span>
+          </div>
+        } @empty {
+          <div class="history-item">
+            <div class="history-info">
+              <strong>No focus sessions</strong>
+              <small>Start a session to see it here.</small>
+            </div>
+          </div>
+        }
+      }
+    </div>
+
+  </section>
+
+</div>

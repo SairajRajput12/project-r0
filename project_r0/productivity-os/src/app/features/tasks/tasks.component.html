@@ -1,0 +1,349 @@
+<div class="tasks-page">
+
+  <header class="tasks-header">
+    <div>
+      <h1><i class="bi bi-check2-circle"></i> Tasks</h1>
+      <p>Stay consistent. Small steps create big results.</p>
+    </div>
+    <button class="tasks-add-btn" routerLink="/panel/task-add" type="button">
+      <i class="bi bi-plus-lg"></i> Add Task
+    </button>
+  </header>
+
+  <div class="tasks-content">
+    <main class="tasks-main">
+
+      <div class="tasks-toolbar" [formGroup]="filters">
+        <label class="tasks-search">
+          <i class="bi bi-search"></i>
+          <input type="search" placeholder="Search tasks..." formControlName="search">
+        </label>
+
+        <select aria-label="Filter by status" formControlName="status">
+          <option>All Status</option>
+          <option>Pending</option>
+          <option>In Progress</option>
+          <option>Completed</option>
+          <option>Overdue</option>
+        </select>
+
+        <select aria-label="Filter by priority" formControlName="priority">
+          <option>All Priority</option>
+          <option>High</option>
+          <option>Medium</option>
+          <option>Low</option>
+        </select>
+
+        <select aria-label="Sort tasks" formControlName="sortBy">
+          <option value="dueDate">Due Date</option>
+          <option value="priority">Priority</option>
+          <option value="createdAt">Recently Created</option>
+          <option value="title">Task Name</option>
+        </select>
+
+        <!-- Date Range block — formControlName for fromDate/toDate already present, unchanged -->
+        <div class="tasks-date-range" (clickOutside)="showDatePicker = false">
+          <button class="tasks-date-btn" [class.active]="filters.value.fromDate" (click)="showDatePicker = !showDatePicker" type="button">
+            <i class="bi bi-calendar3"></i>
+            {{ dateRangeDisplay }}
+            <i *ngIf="filters.value.fromDate" class="bi bi-x-circle-fill tasks-date-clear" (click)="$event.stopPropagation(); clearDateRange()"></i>
+            <i *ngIf="!filters.value.fromDate" class="bi bi-chevron-down"></i>
+          </button>
+
+          <div class="tasks-date-dropdown" *ngIf="showDatePicker">
+            <div class="tasks-date-presets">
+              <button *ngFor="let r of quickRanges" type="button" (click)="r.fn()">{{ r.label }}</button>
+            </div>
+            <div class="tasks-date-divider">or custom range</div>
+            <div class="tasks-date-inputs">
+              <div class="tasks-date-field">
+                <label>From</label>
+                <input type="date" formControlName="fromDate" (change)="onCustomDateChange()">
+              </div>
+              <div class="tasks-date-field">
+                <label>To</label>
+                <input type="date" formControlName="toDate" (change)="onCustomDateChange()">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ✅ Task groups FIRST -->
+      @if(!isLoading){
+        @if (todayTasks.length) {
+          <section class="tasks-group">
+            <header class="tasks-group-heading">
+              <div><i class="bi bi-calendar-day"></i> Today</div>
+              <span>{{ todayTasks.length }}</span>
+            </header>
+            @for (task of todayTasks; track task.task_id) {
+              <article class="tasks-row" (click)="navigateToTaskDetail(task.task_id)">
+                <span class="tasks-priority-line" [ngClass]="getPriorityClass(task)"></span>
+                <input type="checkbox" [checked]="task.status.toUpperCase() === 'COMPLETED'" [attr.aria-label]="task.title">
+                <div class="tasks-info">
+                  <h3>{{ task.title }}</h3>
+                  <p>{{ task.plainDescription || 'General task' }}</p>
+                </div>
+                <span class="tasks-badge" [ngClass]="getPriorityClass(task)">{{ getPriorityLabel(task) }}</span>
+                <span class="tasks-due"><i class="bi bi-calendar3"></i> {{ getDueLabel(task) }}</span>
+                <button class="tasks-menu" aria-label="Task options"><i class="bi bi-three-dots"></i></button>
+              </article>
+            }
+          </section>
+        }
+        @if (overdueTask.length) {
+          <section class="tasks-group">
+            <header class="tasks-group-heading tasks-group-heading--overdue">
+              <div><i class="bi bi-exclamation-circle"></i> Overdue</div>
+              <span>{{ overdueTask.length }}</span>
+            </header>
+            @for (task of overdueTask; track task.task_id) {
+              <article class="tasks-row" (click)="navigateToTaskDetail(task.task_id)">
+                <span class="tasks-priority-line" [ngClass]="getPriorityClass(task)"></span>
+                <input type="checkbox" [checked]="task.status.toUpperCase() === 'COMPLETED'" [attr.aria-label]="task.title">
+                <div class="tasks-info">
+                  <h3>{{ task.title }}</h3>
+                  <p>{{ task.plainDescription || 'General task' }}</p>
+                </div>
+                <span class="tasks-badge" [ngClass]="getPriorityClass(task)">{{ getPriorityLabel(task) }}</span>
+                <span class="tasks-due overdue"><i class="bi bi-calendar3"></i> {{ getDueLabel(task) }}</span>
+                <button class="tasks-menu" aria-label="Task options"><i class="bi bi-three-dots"></i></button>
+              </article>
+            }
+          </section>
+        }
+        @if (upcomingTasks.length) {
+          <section class="tasks-group">
+            <header class="tasks-group-heading">
+              <div><i class="bi bi-calendar-week"></i> Upcoming</div>
+              <span>{{ upcomingTasks.length }}</span>
+            </header>
+            @for (task of upcomingTasks; track task.task_id) {
+              <article class="tasks-row" (click)="navigateToTaskDetail(task.task_id)">
+                <span class="tasks-priority-line" [ngClass]="getPriorityClass(task)"></span>
+                <input type="checkbox" [checked]="task.status.toUpperCase() === 'COMPLETED'" [attr.aria-label]="task.title">
+                <div class="tasks-info">
+                  <h3>{{ task.title }}</h3>
+                  <p>{{ task.plainDescription || 'General task' }}</p>
+                </div>
+                <span class="tasks-badge" [ngClass]="getPriorityClass(task)">{{ getPriorityLabel(task) }}</span>
+                <span class="tasks-due"><i class="bi bi-calendar3"></i> {{ getDueLabel(task) }}</span>
+                <button class="tasks-menu" aria-label="Task options"><i class="bi bi-three-dots"></i></button>
+              </article>
+            }
+          </section>
+        }
+        @if (laterTasks.length) {
+          <section class="tasks-group">
+            <header class="tasks-group-heading">
+              <div><i class="bi bi-calendar3"></i> Later</div>
+              <span>{{ laterTasks.length }}</span>
+            </header>
+            @for (task of laterTasks; track task.task_id) {
+              <article class="tasks-row" (click)="navigateToTaskDetail(task.task_id)">
+                <span class="tasks-priority-line" [ngClass]="getPriorityClass(task)"></span>
+                <input type="checkbox" [checked]="task.status.toUpperCase() === 'COMPLETED'" [attr.aria-label]="task.title">
+                <div class="tasks-info">
+                  <h3>{{ task.title }}</h3>
+                  <p>{{ task.plainDescription || 'General task' }}</p>
+                </div>
+                <span class="tasks-badge" [ngClass]="getPriorityClass(task)">{{ getPriorityLabel(task) }}</span>
+                <span class="tasks-due"><i class="bi bi-calendar3"></i> {{ getDueLabel(task) }}</span>
+                <button class="tasks-menu" aria-label="Task options"><i class="bi bi-three-dots"></i></button>
+              </article>
+            }
+          </section>
+        }
+        @if (completedTask.length) {
+          <section class="tasks-group">
+            <header class="tasks-group-heading tasks-group-heading--completed">
+              <div><i class="bi bi-exclamation-circle"></i> COMPLETED</div>
+              <span>{{ completedTask.length }}</span>
+            </header>
+            @for (task of completedTask; track task.task_id) {
+              <article class="tasks-row" (click)="navigateToTaskDetail(task.task_id)">
+                <span class="tasks-priority-line" [ngClass]="getPriorityClass(task)"></span>
+                <input type="checkbox" [checked]="task.status.toUpperCase() === 'COMPLETED'" [attr.aria-label]="task.title">
+                <div class="tasks-info">
+                  <h3>{{ task.title }}</h3>
+                  <p>{{ task.plainDescription || 'General task' }}</p>
+                </div>
+                <span class="tasks-badge" [ngClass]="getPriorityClass(task)">{{ getPriorityLabel(task) }}</span>
+                <span class="tasks-due completed"><i class="bi bi-calendar3"></i> {{ getDueLabel(task) }}</span>
+                <button class="tasks-menu" aria-label="Task options"><i class="bi bi-three-dots"></i></button>
+              </article>
+            }
+          </section>
+        }
+        @if (!todayTasks.length && !upcomingTasks.length && !laterTasks.length && !completedTask.length && !overdueTask.length) {
+          <section class="tasks-group">
+            <header class="tasks-group-heading">
+              <div><i class="bi bi-calendar3"></i> Tasks</div>
+              <span>0</span>
+            </header>
+            <article class="tasks-row-no-data">
+              <div class="tasks-info">
+                <h3>No tasks found</h3>
+                <p>Create a task to get started.</p>
+              </div>
+            </article>
+          </section>
+        }
+      }
+      @else {
+        @for (group of [1, 2, 3]; track group) {
+          <section class="tasks-group">
+            <header class="tasks-group-heading">
+              <div class="skeleton skeleton-text skeleton-heading"></div>
+              <span class="skeleton skeleton-badge-sm"></span>
+            </header>
+
+            @for (row of [1, 2, 3]; track row) {
+              <article class="tasks-row tasks-row--skeleton">
+                <span class="tasks-priority-line skeleton"></span>
+                <span class="skeleton skeleton-checkbox"></span>
+                <div class="tasks-info">
+                  <h3 class="skeleton skeleton-text skeleton-title"></h3>
+                  <p class="skeleton skeleton-text skeleton-desc"></p>
+                </div>
+                <span class="skeleton skeleton-badge"></span>
+                <span class="skeleton skeleton-due"></span>
+                <span class="skeleton skeleton-menu"></span>
+              </article>
+            }
+          </section>
+        }
+      }
+      <!-- ✅ Pagination AFTER task groups -->
+      <div class="tasks-pagination" *ngIf="totalTasks > 0">
+        <div class="tasks-pagination-left">
+          <span>Rows per page</span>
+          <select [value]="limit" (change)="onLimitChange(+$any($event.target).value)">
+            <option *ngFor="let opt of limitOptions" [value]="opt">{{ opt }}</option>
+          </select>
+          <span class="tasks-pagination-summary">{{ paginationSummary }}</span>
+        </div>
+
+        <div class="tasks-pagination-pages">
+          <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">
+            <i class="bi bi-chevron-left"></i>
+          </button>
+
+          <button *ngIf="pageNumbers[0] > 1" (click)="goToPage(1)">1</button>
+          <span *ngIf="pageNumbers[0] > 2" class="tasks-pg-ellipsis">…</span>
+
+          <button
+            *ngFor="let p of pageNumbers"
+            [class.active]="p === currentPage"
+            (click)="goToPage(p)"
+          >{{ p }}</button>
+
+          <span *ngIf="pageNumbers[pageNumbers.length - 1] < totalPages - 1" class="tasks-pg-ellipsis">…</span>
+          <button *ngIf="pageNumbers[pageNumbers.length - 1] < totalPages" (click)="goToPage(totalPages)">
+            {{ totalPages }}
+          </button>
+
+          <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">
+            <i class="bi bi-chevron-right"></i>
+          </button>
+        </div>
+      </div>
+
+    </main>
+
+    <aside class="tasks-right">
+      <section class="tasks-side-card">
+        <h2><i class="bi bi-clipboard-data"></i> Task Summary</h2>
+
+        @if (isLoading) {
+          <div class="tasks-summary-grid">
+            @for (item of [1, 2, 3, 4]; track item) {
+              <div class="tasks-summary tasks-summary--skeleton">
+                <span class="skeleton skeleton-text skeleton-summary-label"></span>
+                <strong class="skeleton skeleton-text skeleton-summary-value"></strong>
+                <span class="skeleton skeleton-summary-icon"></span>
+              </div>
+            }
+          </div>
+        }
+        @else {
+          <div class="tasks-summary-grid">
+            <div class="tasks-summary total">
+              <span>Total</span><strong>{{ getTotalTasks() }}</strong>
+              <i class="bi bi-list-task"></i>
+            </div>
+            <div class="tasks-summary completed">
+              <span>Completed</span><strong>{{ getCompletedCount() }}</strong>
+              <i class="bi bi-check-circle"></i>
+            </div>
+            <div class="tasks-summary pending">
+              <span>Pending</span><strong>{{ getPendingCount() }}</strong>
+              <i class="bi bi-clock"></i>
+            </div>
+            <div class="tasks-summary overdue">
+              <span>Overdue</span><strong>{{ getOverdueCount() }}</strong>
+              <i class="bi bi-exclamation-circle"></i>
+            </div>
+          </div>
+        }
+      </section>
+
+      <!-- <section class="tasks-side-card">
+        <h2><i class="bi bi-funnel"></i> Quick Filters</h2>
+        <div class="tasks-filter-section">
+          <h3>Priority</h3>
+          <div class="tasks-chips">
+            <button class="selected">All</button>
+            <button class="chip-high">High</button>
+            <button class="chip-medium">Medium</button>
+            <button class="chip-low">Low</button>
+          </div>
+        </div>
+        <div class="tasks-filter-section">
+          <h3>Status</h3>
+          <div class="tasks-chips">
+            <button class="selected">All</button>
+            <button>Pending</button>
+            <button>In Progress</button>
+            <button class="chip-completed">Completed</button>
+            <button class="chip-overdue">Overdue</button>
+          </div>
+        </div>
+      </section> -->
+
+      <section class="tasks-side-card">
+        <div class="tasks-activity-heading">
+          <h2><i class="bi bi-clock-history"></i> Recent Activity</h2>
+          <a href="#">View all</a>
+        </div>
+        <div class="tasks-activity-list">
+          <article class="tasks-activity">
+            <span class="activity-dot green"></span>
+            <div>
+              <h3>Task completed</h3>
+              <p>Update LR01 UI components</p>
+            </div>
+            <time>2h ago</time>
+          </article>
+          <article class="tasks-activity">
+            <span class="activity-dot orange"></span>
+            <div>
+              <h3>Task created</h3>
+              <p>Fix search activity dashboard bug</p>
+            </div>
+            <time>5h ago</time>
+          </article>
+          <article class="tasks-activity">
+            <span class="activity-dot blue"></span>
+            <div>
+              <h3>Task updated</h3>
+              <p>Complete ECDH implementation</p>
+            </div>
+            <time>7h ago</time>
+          </article>
+        </div>
+      </section>
+    </aside>
+  </div>
+</div>

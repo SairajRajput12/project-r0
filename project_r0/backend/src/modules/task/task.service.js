@@ -4,6 +4,22 @@ import { getUTCDate } from '../../shared/utils/utils.js';
 import {AppError} from '../../shared/utils/error.js'
 import prisma from '../../config/prisma.js'; 
 
+const APP_TZ = process.env.APP_TIMEZONE || 'Asia/Kolkata';
+
+// "YYYY-MM-DD" in the app timezone (en-CA gives ISO-style date)
+const toDayKey = (date) =>
+    new Intl.DateTimeFormat('en-CA', { timeZone: APP_TZ }).format(date);
+
+const isTaskOverdue = (status, dueDate) => {
+    if (!dueDate || status === 'COMPLETED') return false;
+
+    const due = new Date(dueDate);
+    if (Number.isNaN(due.getTime())) return false;
+
+    // Overdue only after the due day has passed (same-day is not overdue)
+    return toDayKey(due) < toDayKey(new Date());
+};
+
 /**
  * 2. Main Logic: Addition or Updation Flow
  */
@@ -20,31 +36,45 @@ async function taskAdditionOrUpdationService(taskData) {
                 throw new AppError(`Task with ID ${task_id} not found.`, 404);
             }
 
-            const updatedTask = await TaskRepository.updateTask(task_id, updates, tx);
+            const updatedTask = await TaskRepository.updateTask(task_id, updates, taskData.userId, tx);
 
             const today = getUTCDate();
+            const previousStatus = existingTask.status;
+            const previousOverdue = isTaskOverdue(previousStatus, existingTask.duedate);
+            const nextStatus = updates.status ?? previousStatus;
+            const nextDuedate = updates.duedate ?? existingTask.duedate;
+            const nextOverdue = isTaskOverdue(nextStatus, nextDuedate);
 
             await TaskRepository.storeActivity({
                 entity_type: 'TASK',
                 entity_id: task_id,
+                userId: Number(taskData.userId), 
                 action: 'UPDATING_TASK',
                 metadata: taskData
             }, tx);
 
-            if (existingTask.status !== 'COMPLETED' && updates.status === 'COMPLETED') {
+            if (previousStatus !== 'COMPLETED' && nextStatus === 'COMPLETED') {
                 await metricsRepository.updateDailyMetrics(taskData.userId, today, {
                     completedTasks: { increment: 1 },
-                    pendintTasks: { decrement: 1 }
+                    pendingTasks: previousOverdue ? { decrement: 0 } : { decrement: 1 },
+                    overdueTasks: previousOverdue ? { decrement: 1 } : { decrement: 0 }
                 }, tx);
             }
 
-            if (existingTask.status === 'COMPLETED' && updates.status !== 'COMPLETED') {
+            if (previousStatus === 'COMPLETED' && nextStatus !== 'COMPLETED') {
                 await metricsRepository.updateDailyMetrics(taskData.userId, today, {
                     completedTasks: { decrement: 1 },
-                    pendintTasks: { increment: 1 }
+                    pendingTasks: nextOverdue ? { decrement: 0 } : { increment: 1 },
+                    overdueTasks: nextOverdue ? { increment: 1 } : { increment: 0 }
                 }, tx);
             }
-            
+
+            if (previousStatus !== 'COMPLETED' && nextStatus !== 'COMPLETED' && previousOverdue !== nextOverdue) {
+                await metricsRepository.updateDailyMetrics(taskData.userId, today, {
+                    pendingTasks: previousOverdue ? { increment: 1 } : { decrement: 1 },
+                    overdueTasks: previousOverdue ? { decrement: 1 } : { increment: 1 }
+                }, tx);
+            }
 
             return {
                 message: 'Task updated successfully!',
@@ -60,14 +90,19 @@ async function taskAdditionOrUpdationService(taskData) {
                 await metricsRepository.updateDailyMetrics(taskData.userId, today, {
                     completedTasks: { increment: 1 }
                 }, tx);
+            } else if (isTaskOverdue(taskData.status, taskData.duedate)) {
+                await metricsRepository.updateDailyMetrics(taskData.userId, today, {
+                    overdueTasks: { increment: 1 }
+                }, tx);
             } else {
                 await metricsRepository.updateDailyMetrics(taskData.userId, today, {
-                    pendintTasks: { increment: 1 }
+                    pendingTasks: { increment: 1 }
                 }, tx);
             }
 
             await TaskRepository.storeActivity({
                 entity_type: 'TASK',
+                userId: Number(taskData.userId), 
                 entity_id: createdTask.task_id,
                 action: 'CREATING_TASK',
                 metadata: taskData
@@ -137,14 +172,19 @@ async function deleteTaskService(task_id, userId) {
             await metricsRepository.updateDailyMetrics(userId, today, {
                 completedTasks: { decrement: 1 }
             },tx);
+        } else if (isTaskOverdue(existingTask.status, existingTask.duedate)) {
+            await metricsRepository.updateDailyMetrics(userId, today, {
+                overdueTasks: { decrement: 1 }
+            },tx);
         } else {
             await metricsRepository.updateDailyMetrics(userId, today, {
-                pendintTasks: { decrement: 1 }
+                pendingTasks: { decrement: 1 }
             },tx);
         }
         
         const activity = await TaskRepository.storeActivity({
             entity_type: 'TASK', 
+            userId: Number(userId), 
             entity_id: task_id, 
             action: 'DELETING_TASK', 
             metadata: { deletedAt: new Date().toISOString() }

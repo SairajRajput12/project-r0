@@ -1,6 +1,26 @@
 import jwt from "jsonwebtoken";
+import { validateSession } from "../../modules/session/session.service.js";
 
-export const validateWebToken = (req, res, next) => {
+export const validateWebToken = async (req, res, next) => {
+    const sessionToken = req.cookies?.sessionToken;
+
+    if (sessionToken) {
+        try {
+            const session = await validateSession(sessionToken);
+            req.user = { userId: session.userId };
+            req.session = session;
+            req.log?.info({ userId: session.userId }, "Auth Success");
+            return next();
+        } catch (error) {
+            req.log?.warn({ event: "AUTH_FAILURE", reason: "INVALID_SESSION" });
+            return res.status(error.statusCode || 401).json({
+                success: false,
+                code: "INVALID_SESSION",
+                message: error.message || "Invalid session"
+            });
+        }
+    }
+
     const authHeader = req.headers.authorization;
 
     if (!authHeader) {

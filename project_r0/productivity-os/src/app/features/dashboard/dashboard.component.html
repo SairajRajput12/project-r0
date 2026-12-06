@@ -1,0 +1,109 @@
+<!-- Main content -->
+<main class="main-content">
+  @if (isDashboardLoading) {
+    <section class="page-content" aria-live="polite" aria-busy="true">
+      <div class="metrics-grid skeleton-grid" aria-label="Loading dashboard metrics">
+        @for (card of [1,2,3,4]; track card) {
+          <div class="skeleton-card skeleton"></div>
+        }
+      </div>
+
+      <div class="dashboard-grid skeleton-grid dashboard-skeleton-grid">
+        @for (panel of [1,2,3]; track panel) {
+          <div class="panel skeleton-panel skeleton">
+            <div class="skeleton-panel-header">
+              <div class="skeleton-line skeleton-line--title"></div>
+              <div class="skeleton-line skeleton-line--subtitle"></div>
+            </div>
+            <div class="skeleton-row"></div>
+            <div class="skeleton-row"></div>
+            <div class="skeleton-row"></div>
+          </div>
+        }
+      </div>
+    </section>
+  } @else {
+    <section class="page-content">
+      <!-- KPI cards -->
+      <section class="metrics-grid" aria-label="Task metrics">
+          @for(state of metricData; track $index){
+            <app-state-card
+              [label] = "state.caption"
+              [value] =  "state.value"
+              [caption] = "state.caption"
+              [icon] = "state.icon"
+              [iconColor]="state.iconColor"
+            >
+             @if(state?.caption?.toLowerCase() === 'focus duration' && hasActiveFocusSession){
+                <button class="focus-btn stop" (click)="reactFocus('stop')">
+                  <span class="btn-icon"><span class="stop-icon"></span></span>
+                  Pause
+                </button>
+             }
+             @else if(state?.caption?.toLowerCase() === 'focus duration' && !hasActiveFocusSession) {
+                <button class="focus-btn start" (click)="reactFocus('start')">
+                  <span class="btn-icon"><span class="play-icon"></span></span>
+                  Resume
+                </button>
+             }
+
+             @if(state?.caption?.toLowerCase() === 'completed tasks') {
+                <button class="task-button" (click)="navigateToTasks()">
+                  <span class="btn-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                      <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                  </span>
+                </button>
+             }
+
+             @if(state?.caption?.toLowerCase() === 'pending tasks') {
+                <button class="task-button" (click)="navigateToTasks()">
+                  <span class="btn-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                      <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                  </span>
+                </button>
+             }
+
+             @if(state?.caption?.toLowerCase() === 'overdue tasks') {
+                <button class="task-button" (click)="navigateToTasks()">
+                  <span class="btn-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                      <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                  </span>
+                </button>
+             }
+            </app-state-card>
+          }
+      </section>
+
+      <!-- Main dashboard grid -->
+      <section class="dashboard-grid">
+
+        <!-- Overdue tasks -->
+        <app-task-wedget [items]="overdueTask" title="Overdue tasks" subtitle="Tasks that need your attention" (selectTask)="selectTaskId($event)"></app-task-wedget>
+
+        <!-- Pending tasks -->
+        <app-task-wedget [items]="pendingTask" title="Pending tasks" subtitle="Your Upcoming Work" (selectTask)="selectTaskId($event)"></app-task-wedget>
+
+        <!-- Focus sessions grouped by date -->
+        <app-task-wedget
+          [items]="focusTaskGroups"
+          [activeTaskId]="activeFocusTaskId"
+          title="Focus sessions"
+          subtitle="Grouped by date"
+          (triggerFocus)="reactFocus('start', $event)">
+        </app-task-wedget>
+
+        <app-focus-trend [data]="focusSessions"></app-focus-trend>
+
+      </section>
+    </section>
+  }
+</main>

@@ -69,17 +69,16 @@ export const getTodayUTCStart = (timezone) => {
     });
 
     const parts = formatter.formatToParts(now);
-    const y = parts.find(p => p.type === "year").value;
-    const m = parts.find(p => p.type === "month").value;
-    const d = parts.find(p => p.type === "day").value;
+    const y = Number(parts.find(p => p.type === "year").value);
+    const m = Number(parts.find(p => p.type === "month").value);
+    const d = Number(parts.find(p => p.type === "day").value);
 
-    const start = new Date(`${y}-${m}-${d}T00:00:00`);
-    const end = new Date(`${y}-${m}-${d}T00:00:00`);
-    end.setDate(end.getDate() + 1);
+    const start = new Date(Date.UTC(y, m - 1, d, 0, 0, 0, 0));
+    const end = new Date(Date.UTC(y, m - 1, d + 1, 0, 0, 0, 0));
 
     return {
-        startUTC: new Date(start.toISOString()),
-        endUTC: new Date(end.toISOString())
+        startUTC: start,
+        endUTC: end
     };
 };
 
@@ -117,4 +116,32 @@ export function getUTCDate(date = new Date()) {
         date.getUTCMonth(),
         date.getUTCDate()
     ));
+}
+
+/**
+ * Compute the DB date-key (UTC midnight) for a given instant in a specific timezone.
+ * Example: instant `2026-10-16T18:30:00Z` with timezone `Asia/Kolkata`
+ * will produce `2026-10-17T00:00:00.000Z`.
+ *
+ * @param {Date|string|number} date - instant to map
+ * @param {string} timezone - IANA timezone string (defaults to 'UTC')
+ * @returns {Date} Date at UTC midnight for the local calendar day of the instant
+ */
+export function getDateKeyForInstant(date = new Date(), timezone = 'UTC') {
+    const instant = new Date(date);
+
+    const formatter = new Intl.DateTimeFormat('en-CA', {
+        timeZone: timezone,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+    });
+
+    const parts = formatter.formatToParts(instant);
+    const y = Number(parts.find(p => p.type === 'year').value);
+    const m = Number(parts.find(p => p.type === 'month').value);
+    const d = Number(parts.find(p => p.type === 'day').value);
+
+    // Return UTC midnight for that local date
+    return new Date(Date.UTC(y, m - 1, d, 0, 0, 0, 0));
 }

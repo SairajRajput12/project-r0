@@ -2,16 +2,15 @@ import userRepository from './user.repository.js';
 import { createHash, generateRecoveryKey } from '../../shared/utils/utils.js';
 import bcrypt from 'bcrypt'; 
 import { toActivityDTO } from './auth.dto.js';
-import jwt from 'jsonwebtoken'; 
 import { AppError } from '../../shared/utils/error.js';
 import prisma from '../../config/prisma.js';
 import { registerSchema, loginSchema } from './auth.schema.js';
-
+import { createSession } from '../session/session.service.js';
 
 
 
 // ── Register ──────────────────────────────────────────────
-export const registerService = async (userData,log) => {
+export const registerService =   async (userData,log) => {
   const parsed = registerSchema.safeParse(userData);
   if (!parsed.success) {
     const errors = parsed.error.flatten();
@@ -42,15 +41,10 @@ export const registerService = async (userData,log) => {
       throw new AppError('Failed to create account. Please try again.', 500);
     }
 
-    const token = jwt.sign(
-      { userId: user.userId, email: userData.email },
-      process.env.JWT_SECRET,
-      { expiresIn: '1h' }
-    );
-
+    const session = await createSession(user.userId, tx);
 
     return {
-      token,
+      sessionToken: session.token,
       message:  'Account created successfully.',
       user:     toActivityDTO(user),
       recoveryKey: generatedKey           
@@ -58,7 +52,7 @@ export const registerService = async (userData,log) => {
   });   
 };
 
-// ── Login ─────────────────────────────────────────────────
+// ── Login a─────────────────────────────────────────────────
 export const loginService = async (userData) => {
   const parsed = loginSchema.safeParse(userData);
   if (!parsed.success) {
@@ -83,19 +77,38 @@ export const loginService = async (userData) => {
     );
   }
 
-  const token = jwt.sign(
-    { userId: existingUser.userId, email: existingUser.email },
-    process.env.JWT_SECRET,
-    { expiresIn: '1h' }
-  );
+  const session = await createSession(existingUser.userId);
 
   return {
-    token,
+    sessionToken: session.token,
     message: 'Login successful.',
     user: {
       id:    existingUser.userId,
       email: existingUser.email,
-      name:  existingUser.name           
+      name:  existingUser.name, 
+      metadata: existingUser?.metadata          
     }
   };
+};
+
+export const updateMetadataService = async (userId, metadataData) => {
+  const { field, value } = metadataData;
+
+  const existingUser = await userRepository.findById(userId);
+
+  if (!existingUser) {
+    throw new AppError('User not found', 404);
+  }
+
+  const currentMetadata =
+    existingUser.metadata && typeof existingUser.metadata === 'object'
+      ? existingUser.metadata
+      : {};
+
+  const updatedMetadata = {
+    ...currentMetadata,
+    [field]: value
+  };
+
+  return await userRepository.updateMetadata(userId, updatedMetadata);
 };

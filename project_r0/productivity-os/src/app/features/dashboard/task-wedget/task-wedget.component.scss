@@ -1,0 +1,232 @@
+.panel.overdue-panel {
+  background: #fff7f6;
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.task-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.task-status.overdue-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ff6b6b;
+}
+
+.task-details strong {
+  display: block;
+  font-size: 0.95rem;
+}
+
+.task-details span {
+  font-size: 0.85rem;
+  color: #666;
+}
+
+.priority {
+  margin-left: auto;
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  text-transform: capitalize;
+}
+
+.priority.high { background: #ffe8e6; color: #b22222; }
+.priority.medium { background: #fff4e6; color: #b36b00; }
+.priority.low { background: #eef9f2; color: #1b7a3a; }
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 22px;
+  padding: 20px !important; 
+}
+
+.panel-header h2 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.panel-header p {
+  margin-top: 7px;
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.text-link {
+  color: #b9a8ff;
+  font-size: 11px;
+  text-decoration: none;
+}
+
+.text-link:hover {
+  color: white;
+}
+
+
+
+.panel {
+  min-width: 0;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 18px;
+  box-shadow:
+    0 12px 40px rgba(0, 0, 0, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.025);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  transition:
+    background 180ms ease,
+    border-color 180ms ease,
+    transform 180ms ease,
+    box-shadow 180ms ease;
+}
+
+
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.panel-header h2 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.panel-header p {
+  margin-top: 7px;
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.text-link {
+  color: #b9a8ff;
+  font-size: 11px;
+  text-decoration: none;
+}
+
+.text-link:hover {
+  color: white;
+}
+
+/* Task rows */
+
+.task-row,
+.activity-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.065);
+}
+
+.task-row:first-child,
+.activity-row:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.task-details {
+  min-width: 0;
+  flex: 1;
+}
+
+.task-details strong,
+.activity-row strong {
+  color: #e4e8f3;
+  font-size: 12px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.task-details span,
+.activity-row span {
+  display: block;
+  margin-top: 6px;
+  color: #8490a9;
+  font-size: 10px;
+}
+
+.task-status {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.overdue-dot {
+  background: #fb7185;
+  box-shadow: 0 0 12px rgba(251, 113, 133, 0.4);
+}
+
+.pending-dot {
+  background: #a78bfa;
+  box-shadow: 0 0 12px rgba(167, 139, 250, 0.4);
+}
+
+.priority {
+  padding: 5px 8px;
+  border-radius: 7px;
+  font-size: 10px;
+}
+
+/* Themed scrollbar for task lists */
+.task-list {
+  max-height: 260px;
+  overflow-y: auto;
+  padding-right: 8px; /* room for the scrollbar */
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin; /* Firefox */
+  scrollbar-color: rgba(255,255,255,0.12) transparent;
+}
+
+/* WebKit browsers */
+.task-list::-webkit-scrollbar {
+  width: 12px;
+}
+.task-list::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 6px 0;
+  border-radius: 10px;
+}
+.task-list::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));
+  border-radius: 10px;
+  border: 2px solid rgba(255,255,255,0.03);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.02);
+}
+.task-list::-webkit-scrollbar-thumb:hover {
+  background: rgba(255,255,255,0.12);
+}
+
+/* Focus state for keyboard users */
+.task-list:focus {
+  outline: none;
+}
+

@@ -1,0 +1,19 @@
+
+<article class="metric-card">
+  <div class="metric-top">
+    <div class="metric-icon" [ngClass]="iconColor">
+      <mat-icon>{{ icon }}</mat-icon>
+    </div>
+    <span>{{ label }}</span>
+  </div>
+
+  @if (label && label.toLowerCase() === 'focus duration') {
+    <div class="metric-value" style="text-align: center !important;">{{ value | duration }}</div>    
+  } @else {
+    <div class="metric-value" style="text-align: center !important;">{{ value }}</div>
+  }
+
+  <div class="metric-extra">
+    <ng-content></ng-content>
+  </div>
+</article>

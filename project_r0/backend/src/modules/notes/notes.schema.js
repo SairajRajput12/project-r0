@@ -19,6 +19,7 @@ export const getNoteDetailsSchema = z.object({
 }); 
 
 export const addOrUpdateNote = z.object({
+    id: z.number().int().positive().optional(),
     task_id: z.number(), 
     title: z.string().min(1).max(255), 
     content: z.string().min(1).max(10000)
@@ -26,4 +27,4 @@ export const addOrUpdateNote = z.object({
 
 export const deleteNote = z.object({
     id: z.coerce.number().min(1)
-}); 
+});

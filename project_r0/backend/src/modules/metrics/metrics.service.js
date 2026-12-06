@@ -86,28 +86,31 @@ const metricsService = {
       }
     };
   },
-
-  // ── Today's Metrics ───────────────────────────────────
-  getTodayMetrics: async (userId) => {
-    const today = getUTCDate();
-
+  getTodayMetrics: async (userId, userTimezone = 'UTC') => {
+    const { startUTC } = getTodayUTCStart(userTimezone);
+  
     let metrics;
     try {
-      metrics = await metricsRepository.getMetricByDate(userId, today);
+      const dateKey = getUTCDate(startUTC);
+      metrics = await metricsRepository.getMetricByDate(userId, dateKey);
     } catch (err) {
       throw new AppError(
         'Failed to fetch today\'s metrics. Please try again.',
         500
       );
     }
-
-    // ✅ Return defaults with 200 — not a 404 since no data is valid state
+  
+    if (metrics === null) {
+      const dateKey = getUTCDate(startUTC);
+      metrics = await metricsRepository.syncDailyMetrics(userId, dateKey);
+    }
+  
     return metrics ?? {
       completedTasks: 0,
-      pendingTasks:   0,
-      overdueTasks:   0,
-      focusDuration:  0,
-      message:        'No activity recorded today yet.'   
+      pendingTasks: 0,
+      overdueTasks: 0,
+      focusDuration: 0,
+      message: 'No activity recorded today yet.'
     };
   }
 };
