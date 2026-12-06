@@ -1,6 +1,5 @@
 const allowedOrigins = [
-    "http://localhost:4200",
-    "http://localhost:5173"
+    "https://project-r0-nxwuykfqe-sairajrajput12s-projects.vercel.app"
 ];
 
 export const corsOptions = {
