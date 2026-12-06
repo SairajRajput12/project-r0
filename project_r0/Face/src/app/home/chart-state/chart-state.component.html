@@ -1,0 +1,19 @@
+@if(state === 'loading'){
+      <div class="state-wrap">
+        <div class="skeleton-bars">
+          @for(b of bars; track b){
+            <div class="skeleton-bar" [style.height]="b + '%'"></div>
+          }
+        </div>
+        <div class="state-label">Loading chart data...</div>
+      </div>
+    }
+
+    <!-- Empty -->
+    @else if(state === 'empty'){
+      <div class="state-wrap">
+        <div class="empty-icon">📭</div>
+        <div class="empty-title">No Data Available</div>
+        <div class="empty-sub">{{ message || 'No records found for the selected period.' }}</div>
+      </div>
+    }

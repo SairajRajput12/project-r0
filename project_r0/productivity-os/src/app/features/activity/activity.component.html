@@ -1,0 +1,260 @@
+<div class="activity-page">
+
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">PRODUCTIVITY TRACKER</span>
+      <h1>Activity</h1>
+      <p class="subtitle">Track your progress, review your work, and understand your habits.</p>
+    </div>
+    <button class="export-btn" type="button"
+      [disabled]="isExporting" (click)="exportActivity()">
+      <span>↓</span> {{ isExporting ? 'Exporting…' : 'Export activity' }}
+    </button>
+  </header>
+
+  <!-- Stats -->
+  <section class="stats-grid">
+    <article class="stat-card">
+      <div class="stat-top">
+        <span class="stat-label">Tasks completed</span>
+        <span class="stat-icon green">✓</span>
+      </div>
+      <h2>{{ stats.tasksCompleted }}</h2>
+      <span class="stat-meta">Selected period</span>
+    </article>
+    <article class="stat-card">
+      <div class="stat-top">
+        <span class="stat-label">Focus time</span>
+        <span class="stat-icon blue">◷</span>
+      </div>
+      <h2>{{ stats.focusDisplay }}</h2>
+      <span class="stat-meta">Selected period</span>
+    </article>
+    <article class="stat-card">
+      <div class="stat-top">
+        <span class="stat-label">Active days</span>
+        <span class="stat-icon purple">▦</span>
+      </div>
+      <h2>{{ stats.activeDays }}</h2>
+      <span class="stat-meta">Selected period</span>
+    </article>
+    <article class="stat-card">
+      <div class="stat-top">
+        <span class="stat-label">Current streak</span>
+        <span class="stat-icon orange">♨</span>
+      </div>
+      <h2>{{ stats.streak }} days</h2>
+      <span class="stat-meta">Consecutive active days</span>
+    </article>
+  </section>
+
+  <!-- Chart -->
+  <section class="panel productivity-panel">
+    <div class="section-header">
+      <div>
+        <h3>Productivity overview</h3>
+        <p>Focus sessions and duration — last 7 days</p>
+      </div>
+    </div>
+
+    <div class="chart-legend">
+      <span><i class="legend-dot task-dot"></i> Sessions completed</span>
+      <span><i class="legend-dot focus-dot"></i> Focus duration</span>
+    </div>
+
+    <div class="chart-area">
+      <div class="y-axis">
+        <span>Max</span><span>75%</span><span>50%</span><span>25%</span><span>0</span>
+      </div>
+      <div class="chart-content">
+        <div class="chart-grid">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="chart-bars">
+          @for (bar of chartDays; track bar.label) {
+            <div class="bar-group">
+              <div class="bar task-bar"
+                [style.height.%]="sessionPct(bar)"
+                [title]="bar.sessions + ' sessions'">
+              </div>
+              <div class="bar focus-bar"
+                [style.height.%]="durationPct(bar)"
+                [title]="formatDuration(bar.duration)">
+              </div>
+              <span>{{ bar.label }}</span>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Heatmap -->
+  <section class="panel heatmap-panel">
+    <div class="section-header">
+      <div>
+        <h3>Activity consistency</h3>
+        <p>Your focus sessions over the last 12 weeks</p>
+      </div>
+      <span class="heatmap-total">{{ stats.activeDays }} active days</span>
+    </div>
+
+    <div class="heatmap-wrapper">
+      <div class="weekdays">
+        <span>Mon</span>
+        <span></span>
+        <span>Wed</span>
+        <span></span>
+        <span>Fri</span>
+        <span></span>
+        <span></span>
+      </div>
+      <div class="heatmap">
+        @for (col of heatmapColumns; track $index) {
+          <div class="heat-column">
+            @for (level of col; track $index) {
+              <i [class]="'level-' + level"
+                 [title]="'Level ' + level + ' activity'"></i>
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="heatmap-footer">
+      <span>Less</span>
+      @for (l of heatLevelArray; track l) {
+        <i [class]="'level-' + l"></i>
+      }
+      <span>More</span>
+    </div>
+  </section>
+
+  <!-- Timeline -->
+  <section class="panel timeline-panel">
+    <div class="section-header timeline-heading">
+      <div>
+        <h3>Recent activity</h3>
+        <p>A chronological record of your work</p>
+      </div>
+      <span class="activity-count">{{ totalItems }} events</span>
+    </div>
+
+    <!-- Filters -->
+    <div class="filters">
+      <select [(ngModel)]="selectedType" (change)="onTypeChange()">
+        @for (opt of typeOptions; track opt.value) {
+          <option [value]="opt.value">{{ opt.label }}</option>
+        }
+      </select>
+
+      <div class="date-range-wrap" (clickOutside)="showDatePicker = false">
+        <button class="date-range-btn" [class.active]="fromDate || toDate"
+          type="button" (click)="showDatePicker = !showDatePicker">
+          📅 {{ dateRangeDisplay }} ▾
+          @if (fromDate || toDate) {
+            <span class="dr-clear"
+              (click)="$event.stopPropagation(); clearDateRange()">✕</span>
+          }
+        </button>
+
+        @if (showDatePicker) {
+          <div class="date-range-dropdown">
+            <div class="dr-presets">
+              @for (r of quickRanges; track r.label) {
+                <button type="button" (click)="r.fn()">{{ r.label }}</button>
+              }
+            </div>
+            <div class="dr-divider">or custom range</div>
+            <div class="dr-inputs">
+              <div class="dr-field">
+                <label>From</label>
+                <input type="date" [(ngModel)]="fromDate"
+                  (change)="onCustomDateChange()" />
+              </div>
+              <div class="dr-field">
+                <label>To</label>
+                <input type="date" [(ngModel)]="toDate"
+                  (change)="onCustomDateChange()" />
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+
+      <input type="search" placeholder="Search activities..."
+        [(ngModel)]="searchQuery" (input)="onSearchInput()" />
+    </div>
+
+    @if (isLoading) {
+      <div class="loading-state">
+        <div class="loading-spinner"></div> Loading activity...
+      </div>
+    } @else {
+      @if (dayGroups.length) {
+        @for (group of dayGroups; track group.date) {
+          <div class="activity-day">
+            <div class="day-heading">
+              <h4>{{ group.label }}</h4>
+              <span>{{ group.fullDate }}</span>
+            </div>
+            <div class="timeline">
+              @for (log of group.items; track log.id) {
+                <article class="timeline-item">
+                  <div class="timeline-icon" [ngClass]="getIconClass(log)">
+                    {{ getIconSymbol(log) }}
+                  </div>
+                  <div class="timeline-content">
+                    <div class="event-title">
+                      <strong>{{ getEventTitle(log) }}</strong>
+                      <time>{{ formatTime(log.timestamp) }}</time>
+                    </div>
+                    <p>{{ getDescription(log) }}</p>
+                    <div class="event-tags">
+                      <span class="tag" [ngClass]="getTagClass(log)">
+                        {{ getTagLabel(log) }}
+                      </span>
+                      @if (log.metadata?.duration) {
+                        <span class="tag">
+                          {{ formatDuration(log.metadata!.duration) }}
+                        </span>
+                      }
+                      @if (log.metadata?.mode) {
+                        <span class="tag">
+                          {{ log.metadata!.mode }}
+                        </span>
+                      }
+                      @if (log.metadata?.taskId) {
+                        <span class="tag">Task #{{ log.metadata!.taskId }}</span>
+                      }
+                    </div>
+                  </div>
+                </article>
+              }
+            </div>
+          </div>
+        }
+
+        <!-- Pagination -->
+        <div class="activity-pagination">
+          <span class="pg-summary">{{ paginationSummary }}</span>
+          <div class="pg-buttons">
+            <button (click)="goToPage(currentPage - 1)"
+              [disabled]="currentPage === 1">‹</button>
+            @for (p of pageNumbers; track p) {
+              <button [class.active]="p === currentPage"
+                (click)="goToPage(p)">{{ p }}</button>
+            }
+            <button (click)="goToPage(currentPage + 1)"
+              [disabled]="currentPage === totalPages">›</button>
+          </div>
+        </div>
+
+      } @else {
+        <div class="empty-timeline">
+          <p>No activity found for the selected filters.</p>
+        </div>
+      }
+    }
+  </section>
+</div>

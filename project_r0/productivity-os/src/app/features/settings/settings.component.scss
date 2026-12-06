@@ -1,0 +1,531 @@
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  color: #e5e7eb;
+  height: 100vh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #293a59 transparent;
+}
+
+// ── Page ────────────────────────────────────────────────────────
+.settings-page {
+  // max-width: 1400px;
+  margin: 0 auto;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  background: linear-gradient(rgba(10, 14, 23, 0.7), rgba(10, 14, 23, 0.82)) !important;
+  height: 100vh; 
+}
+
+// ── Header ──────────────────────────────────────────────────────
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.eyebrow {
+  color: #8050ff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  opacity: 0.85;
+}
+
+.page-header h1 {
+  margin: 8px 0 4px;
+  font-size: 27px;
+  font-weight: 750;
+  color: #edf3ff;
+}
+
+.page-header > div > p {
+  margin: 0;
+  color: #9aacca;
+  font-size: 13px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.save-status {
+  font-size: 11px;
+  color: #34d399;    // default = saved green
+
+  // JS will toggle these via host binding or parent class
+}
+
+.save-btn {
+  border: none;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #9258ff, #6936ec);
+  color: white;
+  padding: 10px 18px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter 0.2s, opacity 0.2s;
+
+  &:hover:not(:disabled) { filter: brightness(1.12); }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+// ── Layout ──────────────────────────────────────────────────────
+.settings-layout {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+
+// ── Sidebar nav ─────────────────────────────────────────────────
+.settings-nav {
+  position: sticky;
+  top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px;
+  border: 1px solid #293a59;
+  border-radius: 13px;
+  background: rgba(16, 29, 51, 0.96);
+}
+
+.nav-heading {
+  margin: 12px 8px 6px;
+  color: #4a6080;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+
+  &:first-child { margin-top: 4px; }
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 11px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #9aacca;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+
+  span {
+    width: 16px;
+    text-align: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  &:hover {
+    background: rgba(128, 80, 255, 0.1);
+    color: #c4a2ff;
+  }
+
+  &.active {
+    background: rgba(128, 80, 255, 0.18);
+    color: #c4a2ff;
+    font-weight: 600;
+  }
+}
+
+// ── Content area ────────────────────────────────────────────────
+.settings-content {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+// ── Shared card ─────────────────────────────────────────────────
+.settings-card {
+  padding: 24px;
+  border: 1px solid #293a59;
+  border-radius: 13px;
+  background: rgba(16, 29, 51, 0.96);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.18);
+}
+
+.card-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24px;
+
+  h2 {
+    margin: 0 0 5px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #edf3ff;
+  }
+
+  p {
+    margin: 0;
+    color: #9aacca;
+    font-size: 12px;
+  }
+}
+
+.section-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: rgba(128, 80, 255, 0.15);
+  color: #c4a2ff;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+// ── Profile ─────────────────────────────────────────────────────
+.profile-avatar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  background: rgba(128, 80, 255, 0.07);
+  border: 1px solid rgba(128, 80, 255, 0.2);
+  border-radius: 10px;
+  margin-bottom: 24px;
+
+  strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #edf3ff;
+    margin-bottom: 3px;
+  }
+
+  p {
+    margin: 0;
+    color: #9aacca;
+    font-size: 11px;
+  }
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #9258ff, #6936ec);
+  color: white;
+  font-size: 18px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+// ── Form grid ───────────────────────────────────────────────────
+.form-grid,
+.duration-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+
+  label {
+    color: #c0cee8;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+
+  input,
+  select {
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid #293a59;
+    border-radius: 8px;
+    outline: none;
+    background: #0d172b;
+    color: #edf3ff;
+    font-family: inherit;
+    font-size: 12px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+
+    &:focus {
+      border-color: rgba(128, 80, 255, 0.6);
+      box-shadow: 0 0 0 3px rgba(128, 80, 255, 0.1);
+    }
+
+    option {
+      background: #0d172b;
+      color: #edf3ff;
+    }
+  }
+
+  small {
+    color: #4a6080;
+    font-size: 10px;
+    line-height: 1.5;
+  }
+}
+
+.full-width {
+  grid-column: 1 / -1;
+}
+
+// ── Input with suffix (min / sessions) ──────────────────────────
+.input-suffix {
+  position: relative;
+
+  input {
+    padding-right: 60px;
+  }
+
+  span {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    transform: translateY(-50%);
+    color: #4a6080;
+    font-size: 10px;
+    pointer-events: none;
+  }
+}
+
+// ── Duration grid spacing ───────────────────────────────────────
+.duration-grid {
+  margin-bottom: 4px;
+}
+
+// ── Setting rows ────────────────────────────────────────────────
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 62px;
+  padding: 14px 0;
+  border-top: 1px solid #1e2d47;
+
+  &:first-of-type { border-top: none; }
+
+  > div:first-child {
+    min-width: 0;
+    flex: 1;
+
+    strong {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #edf3ff;
+      margin-bottom: 4px;
+    }
+
+    p {
+      margin: 0;
+      color: #9aacca;
+      font-size: 11px;
+    }
+  }
+
+  select {
+    width: 130px;
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid #293a59;
+    border-radius: 8px;
+    background: #0d172b;
+    color: #c0cee8;
+    font-family: inherit;
+    font-size: 11px;
+    outline: none;
+    flex-shrink: 0;
+    transition: border-color 0.2s;
+
+    &:focus { border-color: rgba(128, 80, 255, 0.5); }
+
+    option { background: #0d172b; }
+  }
+}
+
+// ── Accent color dots ───────────────────────────────────────────
+.color-options {
+  display: flex;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.color-dot {
+  width: 24px;
+  height: 24px;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform 0.15s, outline-offset 0.15s;
+
+  &:hover { transform: scale(1.15); }
+
+  &.selected {
+    outline: 2px solid #edf3ff;
+    outline-offset: 3px;
+  }
+
+  &.blue   { background: #6689e8; }
+  &.purple { background: #9872e8; }
+  &.green  { background: #34d399; }
+  &.orange { background: #fbbf24; }
+}
+
+// ── Toggle switch ───────────────────────────────────────────────
+.switch {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 40px;
+  height: 22px;
+  cursor: pointer;
+
+  input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
+
+  span {
+    position: absolute;
+    inset: 0;
+    border-radius: 20px;
+    background: #1e2d47;
+    border: 1px solid #293a59;
+    transition: background 0.2s, border-color 0.2s;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #4a6080;
+      transition: transform 0.2s, background 0.2s;
+    }
+  }
+
+  input:checked + span {
+    background: rgba(128, 80, 255, 0.3);
+    border-color: rgba(128, 80, 255, 0.6);
+
+    &::before {
+      transform: translateX(18px);
+      background: #c4a2ff;
+    }
+  }
+
+  input:focus-visible + span {
+    outline: 2px solid #c4a2ff;
+    outline-offset: 3px;
+  }
+}
+
+// ── Danger card ─────────────────────────────────────────────────
+.danger-card {
+  border-color: rgba(251, 113, 133, 0.3);
+  background: rgba(251, 113, 133, 0.03);
+}
+
+.logout-btn {
+  padding: 9px 16px;
+  border: 1px solid rgba(251, 113, 133, 0.4);
+  border-radius: 8px;
+  background: transparent;
+  color: #fb7185;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.2s, border-color 0.2s;
+
+  &:hover {
+    background: rgba(251, 113, 133, 0.1);
+    border-color: rgba(251, 113, 133, 0.6);
+  }
+}
+
+// ── Save status colors ──────────────────────────────────────────
+.save-status {
+  font-size: 11px;
+
+  &.status-saved   { color: #34d399; }
+  &.status-unsaved { color: #fbbf24; }
+  &.status-saving  { color: #60a5fa; }
+  &.status-error   { color: #fb7185; }
+}
+
+// ── Responsive ──────────────────────────────────────────────────
+@media (max-width: 900px) {
+  .settings-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .settings-nav {
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .nav-heading { display: none; }
+
+  .nav-item { flex: 1 1 auto; justify-content: center; }
+}
+
+@media (max-width: 600px) {
+  .settings-page { padding: 16px; }
+
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .header-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .settings-card { padding: 16px; }
+
+  .form-grid,
+  .duration-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .full-width { grid-column: auto; }
+
+  .nav-item { flex: 1 1 40%; }
+
+  .setting-row { align-items: flex-start; }
+}

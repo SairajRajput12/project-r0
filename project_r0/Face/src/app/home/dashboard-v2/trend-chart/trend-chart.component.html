@@ -1,0 +1,114 @@
+<div class="card">
+  <div class="card-head">
+    <div>
+        <div class="card-title">Task Completion Trend</div>
+        <div class="chart-badge" [ngClass]="trendIsUp ? 'up' : 'down'">
+        {{ trendIsUp ? '↑' : '↓' }} {{ trendPct }} vs last 7 days
+        </div>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <select
+        class="trend-select"
+        [(ngModel)]="selectedTrend"
+        (ngModelChange)="onTrendChange($event)">
+        @for(opt of trendOptions; track opt){
+            <option [value]="opt">{{ opt }}</option>
+        }
+        </select>
+
+        <!-- ✅ Custom date range picker -->
+        @if(showCustom){
+            <div class="custom-range">
+                <input
+                type="date"
+                class="date-input"
+                [(ngModel)]="customFrom"
+                [max]="customTo || ''"/>
+                <span class="range-sep">→</span>
+                <input
+                type="date"
+                class="date-input"
+                [(ngModel)]="customTo"
+                [min]="customFrom || ''"/>
+                <button class="apply-btn" (click)="applyCustomRange()">Apply</button>
+            </div>
+            }
+        </div>
+    </div>
+
+  @if(trendPoints.length){
+    <div class="chart-wrap">
+    <svg
+        [attr.viewBox]="'0 0 ' + CHART_WIDTH + ' ' + (CHART_HEIGHT + 24)"
+        preserveAspectRatio="none"
+        width="100%" height="100%">
+
+        <defs>
+        <linearGradient id="trendGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%"   stop-color="#f5a623" stop-opacity="0.3"/>
+            <stop offset="100%" stop-color="#f5a623" stop-opacity="0"/>
+        </linearGradient>
+        </defs>
+
+        <!-- Grid lines -->
+        @for(line of [20, 50, 80]; track line){
+        <line [attr.x1]="0" [attr.y1]="line"
+                [attr.x2]="CHART_WIDTH" [attr.y2]="line"
+                stroke="#2a2a2a" stroke-width="1"/>
+        }
+
+        <!-- Fill area -->
+        <path [attr.d]="fillPath" fill="url(#trendGrad)"/>
+
+        <!-- Line -->
+        <path [attr.d]="linePath"
+            fill="none" stroke="#f5a623"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"/>
+
+        <!-- Dots + labels -->
+        @for(point of trendPoints; track point.day){
+
+        <!-- ✅ Only show value label if > 0 -->
+        @if(point.value > 0){
+            <text
+            [attr.x]="point.x"
+            [attr.y]="point.y - 8"
+            font-size="10" fill="#f5a623"
+            font-weight="600"
+            text-anchor="middle">
+            {{ point.value }}
+            </text>
+        }
+
+        <!-- ✅ Smaller dot for zero, bigger for data -->
+        <circle
+            [attr.cx]="point.x"
+            [attr.cy]="point.y"
+            [attr.r]="point.hasData ? 4 : 2"
+            [attr.fill]="point.hasData ? '#f5a623' : '#333'"
+            [attr.stroke]="point.hasData ? '#111' : '#2a2a2a'"
+            stroke-width="2"/>
+
+        <!-- ✅ Only show day labels where flagged -->
+        @if(point.showLabel){
+            <text
+            [attr.x]="point.x"
+            [attr.y]="CHART_HEIGHT + 20"
+            font-size="10" fill="#555"
+            text-anchor="middle">
+            {{ point.day }}
+            </text>
+        }
+        }
+    </svg>
+    </div>
+  } @else {
+    <div class="empty-state">
+      <div class="empty-icon">📭</div>
+      <div class="empty-text">No completions found for this period</div>
+    </div>
+  }
+</div>

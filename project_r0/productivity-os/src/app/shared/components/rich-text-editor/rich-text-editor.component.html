@@ -1,0 +1,109 @@
+<div class="editor-container" [class.readonly]="!editable">
+  @if (editable) {
+    <div class="toolbar">
+      <button type="button" (mousedown)="$event.preventDefault()" (click)="setParagraph()"
+              [class.active]="isActive('paragraph')">Paragraph</button>
+      <button type="button" (mousedown)="$event.preventDefault()" (click)="setHeading(1)"
+              [class.active]="isActive('heading', { level: 1 })">H1</button>
+      <button type="button" (mousedown)="$event.preventDefault()" (click)="setHeading(2)"
+              [class.active]="isActive('heading', { level: 2 })">H2</button>
+      <button type="button" (mousedown)="$event.preventDefault()" (click)="setHeading(3)"
+              [class.active]="isActive('heading', { level: 3 })">H3</button>
+
+      <span class="divider"></span>
+
+      <button type="button" (mousedown)="$event.preventDefault()" (click)="toggleBold()"
+              [class.active]="isActive('bold')"><b>B</b></button>
+      <button type="button" (mousedown)="$event.preventDefault()" (click)="toggleItalic()"
+              [class.active]="isActive('italic')"><i>I</i></button>
+      <button type="button" (mousedown)="$event.preventDefault()" (click)="toggleUnderline()"
+              [class.active]="isActive('underline')"><u>U</u></button>
+
+      <!-- Colour panel -->
+      <div class="color-picker">
+        <button type="button" (mousedown)="$event.preventDefault()"
+                (click)="showColorPanel = !showColorPanel"
+                [class.active]="showColorPanel" title="Text colour">
+          <span class="color-a" [style.borderBottomColor]="currentColor || 'currentColor'">A</span>
+        </button>
+
+        @if (showColorPanel) {
+          <div class="color-panel">
+            <div class="swatches">
+              @for (c of colors; track c) {
+                <button type="button" class="swatch" [style.background]="c"
+                        [class.selected]="currentColor === c"
+                        (mousedown)="$event.preventDefault()" (click)="setColor(c)"
+                        [title]="c"></button>
+              }
+            </div>
+            <div class="color-row">
+              <label>Custom
+                <input type="color" [value]="currentColor || '#ffffff'" (input)="onCustomColor($event)">
+              </label>
+              <button type="button" class="reset-color"
+                      (mousedown)="$event.preventDefault()" (click)="clearColor()">Reset</button>
+            </div>
+          </div>
+        }
+      </div>
+
+      <span class="divider"></span>
+
+      <!-- Alignment -->
+      <button type="button" (mousedown)="$event.preventDefault()" (click)="setAlign('left')"
+              [class.active]="isAlign('left')" title="Align left">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="3" width="14" height="1.5"/><rect x="1" y="7" width="9" height="1.5"/><rect x="1" y="11" width="12" height="1.5"/></svg>
+      </button>
+      <button type="button" (mousedown)="$event.preventDefault()" (click)="setAlign('center')"
+              [class.active]="isAlign('center')" title="Align center">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="3" width="14" height="1.5"/><rect x="3.5" y="7" width="9" height="1.5"/><rect x="2" y="11" width="12" height="1.5"/></svg>
+      </button>
+      <button type="button" (mousedown)="$event.preventDefault()" (click)="setAlign('right')"
+              [class.active]="isAlign('right')" title="Align right">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="3" width="14" height="1.5"/><rect x="6" y="7" width="9" height="1.5"/><rect x="3" y="11" width="12" height="1.5"/></svg>
+      </button>
+      <button type="button" (mousedown)="$event.preventDefault()" (click)="setAlign('justify')"
+              [class.active]="isAlign('justify')" title="Justify">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="3" width="14" height="1.5"/><rect x="1" y="7" width="14" height="1.5"/><rect x="1" y="11" width="14" height="1.5"/></svg>
+      </button>
+
+      <span class="divider"></span>
+
+      <button type="button" (mousedown)="$event.preventDefault()" (click)="toggleCodeBlock()"
+              [class.active]="isActive('codeBlock')" title="Code block">&lt;/&gt;</button>
+
+      <span class="divider"></span>
+
+      <button type="button" (mousedown)="$event.preventDefault()" (click)="undo()" [disabled]="!canUndo()" title="Undo">↶</button>
+      <button type="button" (mousedown)="$event.preventDefault()" (click)="redo()" [disabled]="!canRedo()" title="Redo">↷</button>
+
+      <span class="divider"></span>
+
+      <select class="font-size" [value]="currentFontSize" (change)="onFontSize($event)" title="Font size">
+        <option value="">Size</option>
+        @for (s of fontSizes; track s) { <option [value]="s">{{ s }}</option> }
+      </select>
+
+      <span class="divider"></span>
+
+      <button type="button" (mousedown)="$event.preventDefault()" (click)="toggleBulletList()"
+              [class.active]="isActive('bulletList')" title="Bullet list">• List</button>
+      <button type="button" (mousedown)="$event.preventDefault()" (click)="toggleOrderedList()"
+              [class.active]="isActive('orderedList')" title="Numbered list">1. List</button>
+
+      <span class="divider"></span>
+
+      <button type="button" (mousedown)="$event.preventDefault()" (click)="insertTable()" title="Insert table">▦</button>
+      @if (isActive('table')) {
+        <button type="button" (mousedown)="$event.preventDefault()" (click)="addRow()">+Row</button>
+        <button type="button" (mousedown)="$event.preventDefault()" (click)="addColumn()">+Col</button>
+        <button type="button" (mousedown)="$event.preventDefault()" (click)="deleteRow()">−Row</button>
+        <button type="button" (mousedown)="$event.preventDefault()" (click)="deleteColumn()">−Col</button>
+        <button type="button" (mousedown)="$event.preventDefault()" (click)="deleteTable()">Delete table</button>
+      }
+    </div>
+  }
+
+  <div #editorElement class="editor-content"></div>
+</div>

@@ -1,0 +1,95 @@
+<form class="settings-page" [formGroup]="settingsForm" (ngSubmit)="saveChanges()">
+
+  <!-- Header -->
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">PREFERENCES</span>
+      <h1>Settings</h1>
+      <p>Customize your workspace and productivity experience.</p>
+    </div>
+
+    <div class="header-actions">
+      <span class="save-status"
+        [class.status-saved]="settingsService.saveStatus() === 'saved'"
+        [class.status-unsaved]="settingsService.saveStatus() === 'unsaved'"
+        [class.status-saving]="settingsService.saveStatus() === 'saving'"
+        [class.status-error]="settingsService.saveStatus() === 'error'">
+        @switch (settingsService.saveStatus()) {
+            @case ('saved')   { All changes saved }
+            @case ('unsaved') { Unsaved changes }
+            @case ('saving')  { Saving... }
+            @case ('error')   { Failed to save }
+        }
+        </span>
+      <button 
+        class="save-btn" 
+        type="submit" 
+        [disabled]="settingsForm.pristine || settingsService.saveStatus() === 'saving'">
+        Save changes
+      </button>
+    </div>
+  </header>
+
+  <div class="settings-layout">
+
+    <!-- Settings Navigation -->
+    <aside class="settings-nav">
+      <span class="nav-heading">GENERAL</span>
+
+      <button 
+        class="nav-item" 
+        type="button" 
+        [class.active]="activeTab() === 'profile'"
+        (click)="setTab('profile')">
+        <span>♙</span> Profile
+      </button>
+
+      <!-- <button 
+        class="nav-item" 
+        type="button" 
+        [class.active]="activeTab() === 'appearance'"
+        (click)="setTab('appearance')">
+        <span>◐</span> Appearance
+      </button> -->
+
+      <span class="nav-heading">PRODUCTIVITY</span>
+
+      <button 
+        class="nav-item" 
+        type="button" 
+        [class.active]="activeTab() === 'focus'"
+        (click)="setTab('focus')">
+        <span>◷</span> Focus preferences
+      </button>
+
+      <span class="nav-heading">ACCOUNT</span>
+
+      <button 
+        class="nav-item" 
+        type="button" 
+        [class.active]="activeTab() === 'account'"
+        (click)="setTab('account')">
+        <span>♢</span> Account actions
+      </button>
+    </aside>
+
+    <!-- Dynamic Tab Content -->
+    <main class="settings-content">
+      @switch (activeTab()) {
+        @case ('profile') {
+          <app-profile-settings />
+        }
+        <!-- @case ('appearance') {
+          <app-appearance-settings />
+        } -->
+        @case ('focus') {
+          <app-focus-settings />
+        }
+        @case ('account') {
+          <app-account-settings (logout)="logout()" />
+        }
+      }
+    </main>
+
+  </div>
+</form>

@@ -1,0 +1,121 @@
+<div class="app-container">
+    <!-- Main Content Area -->
+    <main class="main-content">
+        <!-- Top Header & Filters -->
+        <app-metric-board-navbar></app-metric-board-navbar>
+
+        <!-- Metrics Row -->
+        <app-stat-card [stats]="metricCards"></app-stat-card>
+
+        <!-- Middle Section: Overdue Tasks & Trend Chart -->
+        <section class="grid-section-2">
+            <app-overdue-list
+                [overdueTasks]="overdueTasks"
+            ></app-overdue-list>
+            <!-- <div class="card trend-card">
+                <div class="card-header">
+                    <h3>Task Completion Trend</h3>
+                    <div class="trend-header-right">
+                        <span class="metric-trend positive"><mat-icon>trending_up</mat-icon> 12% vs last 7 days</span>
+                        <div class="dropdown-select">Last 7 Days <mat-icon>expand_more</mat-icon></div>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <div class="chart-grid-lines">
+                        <span>8</span><span>6</span><span>4</span><span>2</span><span>0</span>
+                    </div>
+                    <div class="chart-graph-area">
+                        <svg viewBox="0 0 700 200" class="line-svg">
+                            <polyline fill="none" stroke="#f97316" stroke-width="3" points="20,130 130,110 240,150 350,90 460,70 570,130 680,110" />
+                        </svg>
+                    </div>
+                </div>
+                <div class="chart-x-axis">
+                    <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+                </div>
+            </div> -->
+            <app-trend-chart
+                [dashboardData]="dashboardData"
+            ></app-trend-chart>
+        </section>
+
+        <!-- Lower Section: Time Estimation & Priority Breakdown -->
+        <div class="bot-row">
+            <!-- <div class="card time-card">
+                <div class="card-header">
+                    <h3>Time Estimation Accuracy</h3>
+                    <mat-icon class="icon-muted">schedule</mat-icon>
+                </div>
+                <div class="time-stats-row">
+                    <div class="time-block">
+                        <span class="sub-label">Estimated Time</span>
+                        <h3>120 <span class="unit">mins</span></h3>
+                    </div>
+                    <div class="time-arrow"><mat-icon>arrow_forward</mat-icon></div>
+                    <div class="time-block">
+                        <span class="sub-label">Actual Time</span>
+                        <h3 class="text-orange">160 <span class="unit">mins</span></h3>
+                    </div>
+                </div>
+                <div class="estimation-badge-box">
+                    <div class="est-left">
+                        <span class="sub-label">You are overestimating by</span>
+                        <h2 class="text-orange">+33%</h2>
+                    </div>
+                    <p class="est-tip">Try breaking tasks into smaller parts.</p>
+                </div>
+            </div> -->
+
+            <app-time-estimation
+                [dashboardData]="dashboardData">
+            </app-time-estimation>
+            <!-- <div class="card priority-card">
+                <div class="card-header">
+                    <h3>Task Priority Breakdown</h3>
+                    <div class="dropdown-select">All Tasks <mat-icon>expand_more</mat-icon></div>
+                </div>
+                <div class="priority-content">
+                    <div class="donut-chart-box">
+                        <div class="donut-hole">
+                            <h2>13</h2>
+                            <span>Total Tasks</span>
+                        </div>
+                    </div>
+                    <div class="priority-legend">
+                        <div class="legend-item" *ngFor="let p of priorities">
+                            <span class="legend-label"><span class="dot" [ngClass]="p.colorClass"></span> {{ p.label }}</span>
+                            <span class="legend-value">{{ p.count }} <span class="percentage">({{ p.percentage }}%)</span></span>
+                        </div>
+                    </div>
+                </div>
+            </div> -->
+            <app-priority-donut
+                [dashboardData]="dashboardData"
+            ></app-priority-donut>
+        </div>
+
+        <!-- Quick Actions -->
+        <!-- <section class="quick-actions-section">
+            <h3>Quick Actions</h3>
+            <div class="actions-grid">
+                <div class="action-card">
+                    <div class="action-icon purple"><mat-icon>add</mat-icon></div>
+                    <div class="action-text"><h4>Create New Task</h4><p>Add a new task</p></div>
+                </div>
+                <div class="action-card">
+                    <div class="action-icon green"><mat-icon>list</mat-icon></div>
+                    <div class="action-text"><h4>View All Tasks</h4><p>Manage your tasks</p></div>
+                </div>
+                <div class="action-card">
+                    <div class="action-icon orange"><mat-icon>calendar_today</mat-icon></div>
+                    <div class="action-text"><h4>Calendar View</h4><p>See your schedule</p></div>
+                </div>
+                <div class="action-card">
+                    <div class="action-icon blue"><mat-icon>bar_chart</mat-icon></div>
+                    <div class="action-text"><h4>View Reports</h4><p>Detailed analytics</p></div>
+                </div>
+            </div>
+        </section> -->
+        <app-quick-actions></app-quick-actions>
+    </main>
+</div>

@@ -1,0 +1,50 @@
+<div class="priority-chart">
+    <div class="chart">
+        <div class="chart-header">
+            <div class="chart-title">{{ title || 'Task Priority Breakdown' }}</div>
+            <div class="chart-sub">{{ subtitle || 'Distribution across all 42 active tasks' }}</div>
+        </div>
+
+        <div class="chart-body">
+            <!-- Donut with center text -->
+            @if(centerNum != null && centerHeading){
+                <div class="donut-wrap">
+                    <canvas id="dognutChart"></canvas> 
+                    <div class="donut-center">
+                        <div class="donut-val">{{ centerNum }}</div>
+                        <div class="donut-label">{{ centerHeading }}</div>
+                    </div>
+                </div>  
+            }
+
+            <!-- Legends Row --> 
+            <div class="legends-row">
+                @for(item of donutData; track item.id){
+                    <div class="legend-card">
+                        <div class="legend-card-top">
+                            <span class="legend-circle" [style.backgroundColor]="item.background"></span>
+                            <div class="legend-numbers">
+                                <div class="legend-count">{{ item.count }}</div>
+                                <div class="legend-pct">{{ item.pct }}</div>
+                            </div>
+                        </div>
+                        <!-- Stripping emojis from the string if necessary, or just rendering -->
+                        <div class="legend-name">{{ item.legendName.replace('🔴','').replace('🟡','').replace('🟢','') }}</div>
+                    </div>
+                }
+            </div>
+
+            <!-- Bottom Stats Section (Floated Right) -->
+            <div class="bottom-stats-container">
+                <div class="bottom-stats">
+                    @for(stat of bottomStats; track stat.id){
+                        <div class="bstat" [ngClass]="stat.background">
+                            <div class="bstat-val">{{ stat.value }}</div>
+                            <div class="bstat-label">{{ stat.label }}</div>
+                        </div> 
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

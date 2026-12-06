@@ -1,0 +1,272 @@
+<div class="karma-task-management-board">
+      <div class="karma-task-management-navbar">
+        <div class="karma-task-management-navbar-title">
+            <h3>Tasks</h3>
+            <p>KarmaBoard</p>
+        </div>
+
+        <div class="karma-task-management-navbar-search">
+            <mat-icon>search</mat-icon>
+            <input type="text" placeholder="...Search" >
+        </div>
+
+        <div class="karma-task-management-navbar-options">
+        <button class="karma-task-management-navbar-button">
+            <mat-icon>filter_list</mat-icon> Filter
+        </button>
+        <button class="karma-task-management-navbar-button">
+            <mat-icon>sort</mat-icon> Sort
+        </button>
+        <button class="karma-task-management-navbar-button add-btn">
+            <mat-icon>add</mat-icon> Add
+        </button>
+        </div>
+    </div>
+
+  <!-- Stats Bar -->
+  <div class="stats-bar">
+    <div class="stat-item"><span class="stat-num">13</span> Total</div>
+    <div class="stat-divider"></div>
+    <div class="stat-item"><div class="stat-dot todo"></div><span class="stat-num">5</span> To Do</div>
+    <div class="stat-divider"></div>
+    <div class="stat-item"><div class="stat-dot inprogress"></div><span class="stat-num">5</span> In Progress</div>
+    <div class="stat-divider"></div>
+    <div class="stat-item"><div class="stat-dot done"></div><span class="stat-num">3</span> Done</div>
+    <div class="stat-divider"></div>
+    <div class="stat-item overdue"><span class="stat-num overdue">2</span> Overdue</div>
+  </div>
+
+  <!-- Kanban Board -->
+  <div class="board">
+
+    <!-- TO DO -->
+    <div class="column">
+      <div class="col-header">
+        <div class="col-title">
+          <div class="col-dot todo"></div>
+          To Do
+        </div>
+        <div class="col-right">
+          <span class="col-count">5</span>
+          <span class="col-add">+</span>
+        </div>
+      </div>
+
+      <!-- Task Cards -->
+      <div class="task-card high">
+        <div class="task-title">Setup Auth Interceptor</div>
+        <div class="task-desc">Implement JWT token handling for all API requests</div>
+        <div class="task-tags">
+          <span class="tag high">High</span>
+          <span class="tag dev">Dev</span>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-bar"><div class="progress-fill" style="width:0%"></div></div>
+          <div class="progress-text">0% complete</div>
+        </div>
+        <div class="task-footer">
+          <div class="due-date overdue">📅 Jul 10 · Overdue</div>
+          <div class="avatar-group"><div class="avatar">SR</div></div>
+        </div>
+      </div>
+
+      <div class="task-card medium">
+        <div class="task-title">Design Landing Page</div>
+        <div class="task-desc">Create wireframes and mockups for the main page</div>
+        <div class="task-tags">
+          <span class="tag medium">Medium</span>
+          <span class="tag design">Design</span>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-bar"><div class="progress-fill" style="width:20%"></div></div>
+          <div class="progress-text">20% complete</div>
+        </div>
+        <div class="task-footer">
+          <div class="due-date">📅 Jul 28</div>
+          <div class="avatar-group"><div class="avatar blue">HM</div></div>
+        </div>
+      </div>
+
+      <div class="task-card low">
+        <div class="task-title">Write Unit Tests</div>
+        <div class="task-tags">
+          <span class="tag low">Low</span>
+          <span class="tag dev">Dev</span>
+        </div>
+        <div class="task-footer">
+          <div class="due-date">📅 Aug 5</div>
+          <div class="avatar-group"><div class="avatar green">AT</div></div>
+        </div>
+      </div>
+
+      <div class="task-card medium">
+        <div class="task-title">Fix Navigation Bug</div>
+        <div class="task-tags">
+          <span class="tag medium">Medium</span>
+          <span class="tag bug">Bug</span>
+        </div>
+        <div class="task-footer">
+          <div class="due-date overdue">📅 Jul 12 · Overdue</div>
+          <div class="avatar-group">
+            <div class="avatar">SR</div>
+            <div class="avatar blue">HM</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="task-card low">
+        <div class="task-title">Update README Docs</div>
+        <div class="task-tags"><span class="tag low">Low</span></div>
+        <div class="task-footer">
+          <div class="due-date">📅 Aug 10</div>
+          <div class="avatar-group"><div class="avatar purple">AJ</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- IN PROGRESS -->
+    <div class="column">
+      <div class="col-header">
+        <div class="col-title">
+          <div class="col-dot inprogress"></div>
+          In Progress
+        </div>
+        <div class="col-right">
+          <span class="col-count">5</span>
+          <span class="col-add">+</span>
+        </div>
+      </div>
+
+      <div class="task-card high">
+        <div class="task-title">Dashboard Analytics</div>
+        <div class="task-desc">Build bar, line and donut charts with real API data</div>
+        <div class="task-tags">
+          <span class="tag high">High</span>
+          <span class="tag dev">Dev</span>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-bar"><div class="progress-fill" style="width:75%"></div></div>
+          <div class="progress-text">75% complete</div>
+        </div>
+        <div class="task-footer">
+          <div class="due-date">📅 Jul 25</div>
+          <div class="avatar-group">
+            <div class="avatar">SR</div>
+            <div class="avatar blue">HM</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="task-card medium">
+        <div class="task-title">Heatmap Component</div>
+        <div class="task-desc">GitHub-style activity heatmap with binary search</div>
+        <div class="task-tags">
+          <span class="tag medium">Medium</span>
+          <span class="tag dev">Dev</span>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-bar"><div class="progress-fill" style="width:90%"></div></div>
+          <div class="progress-text">90% complete</div>
+        </div>
+        <div class="task-footer">
+          <div class="due-date">📅 Jul 20</div>
+          <div class="avatar-group"><div class="avatar green">AT</div></div>
+        </div>
+      </div>
+
+      <div class="task-card high">
+        <div class="task-title">Kanban Task Screen</div>
+        <div class="task-tags">
+          <span class="tag high">High</span>
+          <span class="tag design">Design</span>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-bar"><div class="progress-fill" style="width:40%"></div></div>
+          <div class="progress-text">40% complete</div>
+        </div>
+        <div class="task-footer">
+          <div class="due-date">📅 Jul 30</div>
+          <div class="avatar-group"><div class="avatar">SR</div></div>
+        </div>
+      </div>
+
+      <div class="task-card medium">
+        <div class="task-title">API Integration</div>
+        <div class="task-tags">
+          <span class="tag medium">Medium</span>
+          <span class="tag dev">Dev</span>
+        </div>
+        <div class="task-footer">
+          <div class="due-date">📅 Jul 22</div>
+          <div class="avatar-group"><div class="avatar blue">HM</div></div>
+        </div>
+      </div>
+
+      <div class="task-card low">
+        <div class="task-title">Toast Notifications</div>
+        <div class="task-tags">
+          <span class="tag low">Low</span>
+          <span class="tag dev">Dev</span>
+        </div>
+        <div class="task-footer">
+          <div class="due-date">📅 Jul 18</div>
+          <div class="avatar-group"><div class="avatar purple">AJ</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DONE -->
+    <div class="column">
+      <div class="col-header">
+        <div class="col-title">
+          <div class="col-dot done"></div>
+          Done
+        </div>
+        <div class="col-right">
+          <span class="col-count">3</span>
+          <span class="col-add">+</span>
+        </div>
+      </div>
+
+      <div class="task-card low done-card">
+        <div class="task-title done-title">Auth Service Setup</div>
+        <div class="task-tags"><span class="tag low">Low</span><span class="tag dev">Dev</span></div>
+        <div class="progress-wrap">
+          <div class="progress-bar"><div class="progress-fill done-fill" style="width:100%"></div></div>
+          <div class="progress-text done-text">100% complete</div>
+        </div>
+        <div class="task-footer">
+          <div class="due-date done-date">✓ Jul 5</div>
+          <div class="avatar-group"><div class="avatar">SR</div></div>
+        </div>
+      </div>
+
+      <div class="task-card low done-card">
+        <div class="task-title done-title">Global Error Handler</div>
+        <div class="task-tags"><span class="tag low">Low</span><span class="tag dev">Dev</span></div>
+        <div class="progress-wrap">
+          <div class="progress-bar"><div class="progress-fill done-fill" style="width:100%"></div></div>
+          <div class="progress-text done-text">100% complete</div>
+        </div>
+        <div class="task-footer">
+          <div class="due-date done-date">✓ Jul 8</div>
+          <div class="avatar-group"><div class="avatar blue">HM</div></div>
+        </div>
+      </div>
+
+      <div class="task-card low done-card">
+        <div class="task-title done-title">Project Setup</div>
+        <div class="task-tags"><span class="tag low">Low</span></div>
+        <div class="progress-wrap">
+          <div class="progress-bar"><div class="progress-fill done-fill" style="width:100%"></div></div>
+          <div class="progress-text done-text">100% complete</div>
+        </div>
+        <div class="task-footer">
+          <div class="due-date done-date">✓ Jul 1</div>
+          <div class="avatar-group"><div class="avatar green">AT</div></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

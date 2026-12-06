@@ -1,0 +1,18 @@
+<div class="dashboard-shell" [class.sidebar-open]="sidebarOpen">
+    <button
+        type="button"
+        class="sidebar-toggle"
+        aria-label="Toggle navigation"
+        [attr.aria-expanded]="sidebarOpen"
+        (click)="sidebarOpen = !sidebarOpen">
+        <span></span><span></span><span></span>
+    </button>
+
+    <div class="sidebar-backdrop" (click)="sidebarOpen = false"></div>
+
+    <app-dashboard-sidebar class="dashboard-sidebar" (click)="sidebarOpen = false"></app-dashboard-sidebar>
+
+    <main class="page-content">
+        <router-outlet></router-outlet>
+    </main>
+</div>

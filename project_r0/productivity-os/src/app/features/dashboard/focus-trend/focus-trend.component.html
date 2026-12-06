@@ -1,0 +1,155 @@
+<div class="widget">
+
+  <!-- Header -->
+  <div class="widget-header">
+    <div>
+      <div class="widget-title">Focus Activity Trend</div>
+      <div class="widget-sub">Daily focus minutes over time</div>
+    </div>
+    <div class="range-btns">
+      @for(r of ranges; track r.value){
+        <button
+          class="range-btn"
+          [class.active]="selectedRange === r.value"
+          (click)="setRange(r.value)">
+          {{ r.label }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-box">
+      <div class="stat-val">{{ totalFocusToday }}</div>
+      <div class="stat-label">Total Focus Today</div>
+      <div class="stat-trend" [class.up]="totalTrendUp" [class.down]="!totalTrendUp">
+        {{ totalTrendUp ? '↑' : '↓' }} {{ totalTrend }} vs yesterday
+      </div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-val">{{ avgPerSession }}</div>
+      <div class="stat-label">Avg per Session</div>
+      <div class="stat-trend up">↑ This week</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-val">{{ sessionCount }}</div>
+      <div class="stat-label">Sessions Today</div>
+      <div class="stat-trend up">↑ Keep it up!</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-val">{{ streak }}d</div>
+      <div class="stat-label">Focus Streak</div>
+      <div class="stat-trend up">🔥 Keep going!</div>
+    </div>
+  </div>
+
+  <!-- SVG Chart -->
+  <div class="chart-area">
+    <svg
+      class="chart-svg"
+      [attr.viewBox]="'0 0 ' + W + ' ' + (H + 16)"
+      preserveAspectRatio="none"
+      width="100%" height="160">
+
+      <defs>
+        <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%"   stop-color="#8b5cf6" stop-opacity="0.35"/>
+          <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%"   stop-color="#7c3aed"/>
+          <stop offset="100%" stop-color="#a78bfa"/>
+        </linearGradient>
+        <filter id="glow">
+          <feGaussianBlur stdDeviation="3" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+
+      <!-- Grid lines -->
+      @for(g of gridLines; track g.y){
+        <line
+          [attr.x1]="PAD" [attr.y1]="g.y"
+          [attr.x2]="W - PAD" [attr.y2]="g.y"
+          stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+        <text
+          [attr.x]="PAD - 6" [attr.y]="g.y + 4"
+          font-size="9" fill="rgba(255,255,255,0.25)" text-anchor="end">
+          {{ g.val }}
+        </text>
+      }
+
+      <!-- Bars -->
+      @for(p of points; track p.label){
+        @if(p.barHeight > 0){
+          <rect
+            [attr.x]="p.x - barWidth / 2"
+            [attr.y]="p.y"
+            [attr.width]="barWidth"
+            [attr.height]="p.barHeight"
+            fill="rgba(139,92,246,0.12)"
+            rx="3"
+            style="cursor:pointer; pointer-events: all;"
+            (mouseenter)="showTooltip($event, p)"
+            (mouseleave)="hideTooltip()"/>
+        }
+      }
+
+      <!-- Fill area -->
+      <path [attr.d]="fillPath" fill="url(#areaGrad)"/>
+
+      <!-- Line -->
+      <path
+        [attr.d]="linePath"
+        fill="none"
+        stroke="url(#lineGrad)"
+        stroke-width="2.5"
+        stroke-linecap="round"/>
+
+      <!-- Dots + hover targets -->
+      @for(p of points; track p.label){
+        @if(p.sessions > 0){
+          <circle
+            [attr.cx]="p.x" [attr.cy]="p.y"
+            r="5"
+            fill="#a78bfa"
+            stroke="#1a1235" stroke-width="2"
+            filter="url(#glow)"
+            pointer-events="all"/>
+        }
+        <circle
+          [attr.cx]="p.x" [attr.cy]="p.y"
+          r="14"
+          fill="transparent"
+          style="cursor:pointer; pointer-events: all;"
+          (mouseenter)="showTooltip($event, p)"
+          (mouseleave)="hideTooltip()"/>
+      }
+
+      <!-- X labels -->
+      @for(l of xLabels; track l.x){
+        @if(l.show){
+          <text
+            [attr.x]="l.x" [attr.y]="H + 14"
+            font-size="9" fill="rgba(255,255,255,0.3)"
+            text-anchor="middle">
+            {{ l.label }}
+          </text>
+        }
+      }
+    </svg>
+
+    <!-- Tooltip -->
+    <div
+      class="tooltip-box"
+      [class.visible]="tooltip.visible"
+      [style.left.px]="tooltip.x"
+      [style.top.px]="tooltip.y">
+      <div class="tt-day">{{ tooltip.day }}</div>
+      <div class="tt-val">{{ tooltip.val }}</div>
+      <div class="tt-sess">{{ tooltip.sess }}</div>
+    </div>
+  </div>
+
+</div>

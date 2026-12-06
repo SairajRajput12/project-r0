@@ -1,38 +1,20 @@
 import taskService from "./task.service.js"; 
-import jwt from 'jsonwebtoken'; 
 
 export const taskCreationController = async (req,res,next) => {
-    try{
-        const authHeader = req.headers.authorization;
-        
-        if (!authHeader || !authHeader.startsWith('Bearer ')) {
-            return res.status(401).json({ success: false, message: "No token provided" });
-        }
-
-        // 2. Extract and Verify the token
-        const token = authHeader.split(' ')[1];
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
-        const authenticatedUserToken = decoded.userId;
-        if (parseInt(req.body.userId) !== parseInt(authenticatedUserToken)) {
-            return res.status(403).json({
-                success: false,
-                message: "Unauthorized: You cannot access other users' tasks."
-            });
-        }
-
-        const task = await taskService.taskAdditionOrUpdationService(req.body); 
-        // Determine status code: 201 for Created, 200 for Updated
-        const statusCode = req.body.task_id ? 200 : 201;
-        const actionLabel = req.body.task_id ? "updated" : "created";
-        res.status(statusCode).json({
-            success: true,
-            message: `Task ${actionLabel} successfully`,
-            data: task
-        }); 
-    }
-    catch(error){
-        next(error); 
-    }
+    const userId = req.user.userId;
+    const taskData = {
+        ...req.validated.body,
+        userId
+    };
+    const task = await taskService.taskAdditionOrUpdationService(taskData, userId); 
+    // Determine status code: 201 for Created, 200 for Updated
+    const statusCode = taskData.task_id ? 200 : 201;
+    const actionLabel = taskData.task_id ? "updated" : "created";
+    res.status(statusCode).json({
+        success: true,
+        message: `Task ${actionLabel} successfully`,
+        data: task
+    }); 
 };
 
 /**
@@ -40,97 +22,77 @@ export const taskCreationController = async (req,res,next) => {
 */
 
 export const getTasksController = async (req, res, next) => {
-    try {
-        // 1. Get userId from the authenticated token (e.g., req.user)
-        // instead of trusting the request body
-        const authHeader = req.headers.authorization;
-        
-        if (!authHeader || !authHeader.startsWith('Bearer ')) {
-            return res.status(401).json({ success: false, message: "No token provided" });
-        }
-
-        // 2. Extract and Verify the token
-        const token = authHeader.split(' ')[1];
-        const decoded = jwt.verify(token, process.env.JWT_SECRET); 
-        // 3. Use the ID from the token
-        // (Assuming your token payload has { id: 123 })
-        const authenticatedUserToken = decoded.userId;
-        const { userId } = req.body
-        if (parseInt(userId) !== parseInt(authenticatedUserToken)) {
-            return res.status(403).json({
-                success: false,
-                message: "Unauthorized: You cannot access other users' tasks."
-            });
-        }
-
-        const tasks = await taskService.getDashboardService(userId);
-        const statusCode = (tasks.length === 0) ? 204 : 200; 
-        const actionLabel = (statusCode === 204) ? 'No Task Found' : 'Task Found Succesfully'; 
-        res.status(statusCode).json({
+    const query = req.validated.query;
+    const tasks = await taskService.getDashboardService(req.user.userId, query);
+    const page = Number(query.page || 1);
+    const limit = Number(query.limit || 20);
+    const totalItems = tasks ? tasks.length : 0;
+    const totalPages = totalItems > 0 ? Math.ceil(totalItems / limit) : 0;
+    
+    if (!tasks || tasks.length === 0) {
+        return res.status(200).json({
             success: true,
-            message: actionLabel, 
-            count: tasks.length,
-            data: tasks
+            message: 'No tasks? Bro, it is giving empty 💀',
+            count: 0,
+            page,
+            limit,
+            pagination: {
+                page,
+                limit,
+                count: 0,
+                totalItems: 0,
+                totalPages: 0
+            },
+            data: []
         });
-    } catch (error) {
-        next(error);
     }
+    
+    res.status(200).json({
+        success: true,
+        message: 'Tasks loaded. We are so back 🔥',
+        count: totalItems,
+        page,
+        limit,
+        pagination: {
+            page,
+            limit,
+            count: totalItems,
+            totalItems,
+            totalPages
+        },
+        data: tasks
+    });
 };
 
 /**
  * Fetches a single task by ID (for Edit Mode)
  */
 export const getTaskDetailsController = async (req, res, next) => {
-    try {
-        const authHeader = req.headers.authorization;
-        if (!authHeader || !authHeader.startsWith('Bearer ')) {
-            return res.status(401).json({ success: false, message: "No token provided" });
-        }
-        // 2. Extract and Verify the token
-        const token = authHeader.split(' ')[1];
-        const decoded = jwt.verify(token, process.env.JWT_SECRET); 
-        // 3. Use the ID from the token
-        // (Assuming your token payload has { id: 123 })
-        const authenticatedUserId = decoded.userId;
-
-        const { id } = req.params;
-        const task = await taskService.getTaskDetailsService(id,authenticatedUserId);
-        
-        res.status(200).json({
+    const { id } = req.params;
+    const task = await taskService.getTaskDetailsService(id,req.user.userId);
+    
+    if (!task) {
+        return res.status(204).json({
             success: true,
-            data: task
+            message: 'No tasks? Bro, its giving empty 💀'
         });
-    } catch (error) {
-        next(error);
     }
+        
+    res.status(200).json({
+        success: true,
+        data: task
+    });
 };
 
 /**
  * Deletes a task
  */
 export const deleteTaskController = async (req, res, next) => {
-    try {
-        const authHeader = req.headers.authorization;
-        if (!authHeader || !authHeader.startsWith('Bearer ')) {
-            return res.status(401).json({ success: false, message: "No token provided" });
-        }
-        // 2. Extract and Verify the token
-        const token = authHeader.split(' ')[1];
-        const decoded = jwt.verify(token, process.env.JWT_SECRET); 
-        // 3. Use the ID from the token
-        // (Assuming your token payload has { id: 123 })
-        const authenticatedUserId = decoded.userId;
-
-
-
-        const { id } = req.params;
-        await taskService.deleteTaskService(id,authenticatedUserId);
+    const { id } = req.params;
+    await taskService.deleteTaskService(id,req.user.userId);
         
-        res.status(200).json({
-            success: true,
-            message: "Task deleted successfully"
-        });
-    } catch (error) {
-        next(error);
-    }
+    res.status(200).json({
+        success: true,
+        message: "Task deleted successfully"
+    });
 };

@@ -1,0 +1,82 @@
+/* You can add global styles to this file, and also import other style files */
+html, body {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+}
+
+body {
+  background: #0b1020;
+}
+
+.mat-mdc-form-field-focus-overlay {
+  background-color: transparent !important;
+}
+
+.mdc-text-field--outlined:not(.mdc-text-field--disabled) {
+  --mdc-outlined-text-field-container-color: transparent;
+}
+
+.success-snackbar {
+  background: linear-gradient(135deg, #1f9d61, #1b7f4d) !important;
+  color: #ffffff !important;
+  border-left: 5px solid #9ae6b4 !important;
+  box-shadow: 0 12px 30px rgba(27, 127, 77, 0.38) !important;
+  border-radius: 12px !important;
+  font-weight: 600 !important;
+}
+
+.error-snackbar {
+  background: linear-gradient(135deg, #d94a4a, #b52b2b) !important;
+  color: #ffffff !important;
+  border-left: 5px solid #fecaca !important;
+  box-shadow: 0 12px 30px rgba(181, 43, 43, 0.35) !important;
+  border-radius: 12px !important;
+  font-weight: 600 !important;
+}
+
+.info-snackbar {
+  background: linear-gradient(135deg, #296ec7, #1d4f9a) !important;
+  color: #ffffff !important;
+  border-left: 5px solid #bfdbfe !important;
+  box-shadow: 0 12px 30px rgba(29, 79, 154, 0.35) !important;
+  border-radius: 12px !important;
+  font-weight: 600 !important;
+}
+
+.success-snackbar .mdc-snackbar__label,
+.error-snackbar .mdc-snackbar__label,
+.info-snackbar .mdc-snackbar__label {
+  color: #ffffff !important;
+}
+
+.success-snackbar .mat-mdc-snack-bar-action,
+.error-snackbar .mat-mdc-snack-bar-action,
+.info-snackbar .mat-mdc-snack-bar-action {
+  color: #ffffff !important;
+  font-weight: 700 !important;
+}
+.compact-mode {
+  .settings-card,
+  .settings-layout,
+  .setting-row,
+  .form-grid {
+    gap: 10px;
+  }
+
+  .settings-card {
+    padding: 16px;
+  }
+}
+
+[data-theme='light'] {
+  --text-primary: #1f2937;
+  --text-secondary: #64748b;
+}
+
+[data-theme='dark'] {
+  --text-primary: #edf3ff;
+  --text-secondary: #9aacca;
+}

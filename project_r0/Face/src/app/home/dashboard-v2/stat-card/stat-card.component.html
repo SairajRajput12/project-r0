@@ -1,0 +1,14 @@
+<section class="metrics-row">
+  <mat-card class="metric-card" *ngFor="let stat of stats" [ngClass]="stat.cardClass">
+    <div class="metric-info">
+      <span class="metric-label">{{ stat.label }}</span>
+      <h2>{{ stat.value }}</h2>
+      <span class="metric-subtext" [ngClass]="stat.iconClass">
+        {{ stat.subtext }}
+      </span>
+    </div>
+    <div class="metric-icon-box" [ngClass]="stat.cardClass">
+      <mat-icon class="metric-icon" [class.icon-loaded]="loaded">{{ stat.icon }}</mat-icon>
+    </div>
+  </mat-card>
+</section>

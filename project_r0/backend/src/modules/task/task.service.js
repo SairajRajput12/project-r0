@@ -1,125 +1,152 @@
 import TaskRepository from './task.repository.js';
+import metricsRepository from '../metrics/metrics.repository.js';
+import { getUTCDate } from '../../shared/utils/utils.js';
+import {AppError} from '../../shared/utils/error.js'
+import prisma from '../../config/prisma.js'; 
 
-/**
- * 1. Data Validations
- * Checks if mandatory fields exist and filters out keys not in the Prisma Schema.
- */
-function validateTaskData(taskData) {
-    const { title, userId, status } = taskData;
+const APP_TZ = process.env.APP_TIMEZONE || 'Asia/Kolkata';
 
-    // Check mandatory fields
-    if (!title || typeof title !== 'string' || title.trim() === "") {
-        return { valid: false, error: "Title is mandatory" };
-    }
-    if (userId === undefined || userId === null) {
-        return { valid: false, error: "User ID is required" };
-    }
-    if (!status) {
-        return { valid: false, error: "Status is required" };
-    }
+// "YYYY-MM-DD" in the app timezone (en-CA gives ISO-style date)
+const toDayKey = (date) =>
+    new Intl.DateTimeFormat('en-CA', { timeZone: APP_TZ }).format(date);
 
-    // Keys allowed by your Prisma Model
-    const allowedKeys = [
-        'task_id', 'userId', 'status', 'duedate', 'title', 
-        'actual_minutes', 'description', 'priority', 
-        'estimated_minutes', 'notes'
-    ];
-    
-    // Check if any key in the incoming object is NOT in our allowed list
-    const incomingKeys = Object.keys(taskData);
-    const invalidFields = incomingKeys.filter(key => !allowedKeys.includes(key));
+const isTaskOverdue = (status, dueDate) => {
+    if (!dueDate || status === 'COMPLETED') return false;
 
-    if (invalidFields.length > 0) {
-        return { 
-            valid: false, 
-            error: `Invalid fields found: ${invalidFields.join(', ')}` 
-        };
-    }
+    const due = new Date(dueDate);
+    if (Number.isNaN(due.getTime())) return false;
 
-    return { valid: true, error: null };
-}
+    // Overdue only after the due day has passed (same-day is not overdue)
+    return toDayKey(due) < toDayKey(new Date());
+};
 
 /**
  * 2. Main Logic: Addition or Updation Flow
  */
 async function taskAdditionOrUpdationService(taskData) {
-    const validation = validateTaskData(taskData);
-    if (!validation.valid) throw new Error(validation.error);
 
     // If task_id is present, we update. Otherwise, we create.
-    if (taskData.task_id) {
-        const { task_id, ...updates } = taskData;
-        
-        console.log(`Updating task: ${task_id}`);
-        const updatedTask = await TaskRepository.updateTask(task_id, updates);
-        
-        const activity = await TaskRepository.storeActivity({
-            entity_type: 'TASK', 
-            entity_id: task_id,
-            action: 'UPDATING_TASK', 
-            metadata: taskData
-        });
+    return await prisma.$transaction(async (tx) => {
 
-        return {
-            message: 'Task updated successfully!', 
-            updatedTask, 
-            activity
-        };
-    } else {
-        console.log("Creating new task...");
-        const createdTask = await TaskRepository.addTask(taskData);
-        
-        const entityActionLabel = taskData.notes ? 'CREATING_AND_ADDING_NOTES' : 'CREATING_TASK';
+        if (taskData.task_id) {
+            const { task_id, ...updates } = taskData;
 
-        const activity = await TaskRepository.storeActivity({
-            entity_type: 'TASK', 
-            entity_id: createdTask.task_id, 
-            action: entityActionLabel, 
-            metadata: taskData
-        });
+            const existingTask = await TaskRepository.getTaskById(task_id, updates?.userId, tx);
+            if (!existingTask) {
+                throw new AppError(`Task with ID ${task_id} not found.`, 404);
+            }
 
-        return {
-            message: 'Task Created Successfully', 
-            createdTask, 
-            activity
-        };
-    }
+            const updatedTask = await TaskRepository.updateTask(task_id, updates, taskData.userId, tx);
+
+            const today = getUTCDate();
+            const previousStatus = existingTask.status;
+            const previousOverdue = isTaskOverdue(previousStatus, existingTask.duedate);
+            const nextStatus = updates.status ?? previousStatus;
+            const nextDuedate = updates.duedate ?? existingTask.duedate;
+            const nextOverdue = isTaskOverdue(nextStatus, nextDuedate);
+
+            await TaskRepository.storeActivity({
+                entity_type: 'TASK',
+                entity_id: task_id,
+                userId: Number(taskData.userId), 
+                action: 'UPDATING_TASK',
+                metadata: taskData
+            }, tx);
+
+            if (previousStatus !== 'COMPLETED' && nextStatus === 'COMPLETED') {
+                await metricsRepository.updateDailyMetrics(taskData.userId, today, {
+                    completedTasks: { increment: 1 },
+                    pendingTasks: previousOverdue ? { decrement: 0 } : { decrement: 1 },
+                    overdueTasks: previousOverdue ? { decrement: 1 } : { decrement: 0 }
+                }, tx);
+            }
+
+            if (previousStatus === 'COMPLETED' && nextStatus !== 'COMPLETED') {
+                await metricsRepository.updateDailyMetrics(taskData.userId, today, {
+                    completedTasks: { decrement: 1 },
+                    pendingTasks: nextOverdue ? { decrement: 0 } : { increment: 1 },
+                    overdueTasks: nextOverdue ? { increment: 1 } : { increment: 0 }
+                }, tx);
+            }
+
+            if (previousStatus !== 'COMPLETED' && nextStatus !== 'COMPLETED' && previousOverdue !== nextOverdue) {
+                await metricsRepository.updateDailyMetrics(taskData.userId, today, {
+                    pendingTasks: previousOverdue ? { increment: 1 } : { decrement: 1 },
+                    overdueTasks: previousOverdue ? { decrement: 1 } : { increment: 1 }
+                }, tx);
+            }
+
+            return {
+                message: 'Task updated successfully!',
+                updatedTask
+            };
+
+        } else {
+
+            const createdTask = await TaskRepository.addTask(taskData, tx);
+            const today = getUTCDate();
+
+            if (taskData.status === 'COMPLETED') {
+                await metricsRepository.updateDailyMetrics(taskData.userId, today, {
+                    completedTasks: { increment: 1 }
+                }, tx);
+            } else if (isTaskOverdue(taskData.status, taskData.duedate)) {
+                await metricsRepository.updateDailyMetrics(taskData.userId, today, {
+                    overdueTasks: { increment: 1 }
+                }, tx);
+            } else {
+                await metricsRepository.updateDailyMetrics(taskData.userId, today, {
+                    pendingTasks: { increment: 1 }
+                }, tx);
+            }
+
+            await TaskRepository.storeActivity({
+                entity_type: 'TASK',
+                userId: Number(taskData.userId), 
+                entity_id: createdTask.task_id,
+                action: 'CREATING_TASK',
+                metadata: taskData
+            }, tx);
+            return {
+                message: 'Task Created Successfully',
+                createdTask
+            };
+        }
+    });
+
 }
 
 /**
  * 3. Fetch Dashboard Data
  */
-async function getDashboardService(userId) {
-    if (!userId) throw new Error("User ID is required");
-    
-    const getList = await TaskRepository.getTasksByUserId(userId);
-    
-    const activity = await TaskRepository.storeActivity({
-        entity_type: 'TASK', 
-        entity_id: userId, 
-        action: 'GETTING_TASKS_BY_USER_ID', 
-        metadata: { count: getList.length }
-    });
+async function getDashboardService(userId, query){
+    const {
+        page,
+        limit,
+        fromDate,
+        toDate
+    } = query;
 
-    return {
-        message: 'Tasks fetched successfully', 
-        getList, 
-        activity
-    };
-}
+    const skip = (page - 1) * limit;
 
+    return TaskRepository.getTasksByUserId(
+        userId,
+        {
+            skip,
+            take: limit,
+            fromDate,
+            toDate
+        }
+    );
+};
 /**
  * 4. Fetch Single Task Detail
  */
 async function getTaskDetailsService(task_id, authenticatedUserId) {
+    if (!task_id) throw new AppError("Task ID is required", 400);
+
     const task = await TaskRepository.getTaskById(task_id, authenticatedUserId);
     
-    if (!task) {
-        const error = new Error("Task Not Found");
-        error.statusCode = 204; 
-        throw error;
-    }
-
     return {
         message: 'Task details fetched successfully', 
         task
@@ -130,30 +157,46 @@ async function getTaskDetailsService(task_id, authenticatedUserId) {
  * 5. Delete Logic
  */
 async function deleteTaskService(task_id, userId) {
-    try {
-        const deleteTask = await TaskRepository.deleteTask(task_id, userId);
+    if (!task_id) throw new AppError("Task ID is required", 400);
+
+    return await prisma.$transaction(async (tx) => {
+        const existingTask = await TaskRepository.getTaskById(task_id, userId, tx);
+        if (!existingTask) {
+            throw new AppError("Hey,No Tasks found to delete.", 404); // 404 Not Found
+        }
+
+        const today = getUTCDate();
+        const deleteTask = await TaskRepository.deleteTask(task_id, userId, tx);
+
+        if (existingTask.status === 'COMPLETED') {
+            await metricsRepository.updateDailyMetrics(userId, today, {
+                completedTasks: { decrement: 1 }
+            },tx);
+        } else if (isTaskOverdue(existingTask.status, existingTask.duedate)) {
+            await metricsRepository.updateDailyMetrics(userId, today, {
+                overdueTasks: { decrement: 1 }
+            },tx);
+        } else {
+            await metricsRepository.updateDailyMetrics(userId, today, {
+                pendingTasks: { decrement: 1 }
+            },tx);
+        }
         
         const activity = await TaskRepository.storeActivity({
             entity_type: 'TASK', 
+            userId: Number(userId), 
             entity_id: task_id, 
             action: 'DELETING_TASK', 
             metadata: { deletedAt: new Date().toISOString() }
-        });
+        },tx);
+
 
         return {
             message: 'Task deleted successfully', 
             task: deleteTask, 
             activity
         };
-    } catch (error) {
-        // Prisma Error Code: P2025 is "Record not found"
-        if (error.code === 'P2025') {
-            const customError = new Error('Record is not present!'); 
-            customError.statusCode = 204; 
-            throw customError; 
-        }
-        throw error;
-    }
+    }); 
 }
 
 export default {

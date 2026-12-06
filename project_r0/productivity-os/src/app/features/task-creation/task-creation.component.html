@@ -1,0 +1,176 @@
+<section class="task-page">
+
+  <div class="task-card">
+
+    <!-- Header -->
+    <header class="task-header">
+      <div class="header-icon">+</div>
+      <div>
+        <h1>Create New Task</h1>
+        <p>Organize your work and track your progress</p>
+      </div>
+    </header>
+
+    <!-- Stepper -->
+    <div class="task-stepper">
+      @for (s of steps; track s; let i = $index) {
+        <button type="button" class="task-step"
+                [class.active]="i === currentStep"
+                [class.done]="i < currentStep"
+                [disabled]="i > currentStep"
+                (click)="goTo(i)">
+          <span>{{ s }}</span>
+          <i class="task-step-bar"></i>
+        </button>
+      }
+    </div>
+
+    <form class="task-form" [formGroup]="userForm" novalidate>
+
+      <!-- STEP 1: Task Details -->
+      <div [class.step-hidden]="currentStep !== 0">
+        <div class="section-heading">
+          <h2>Task Details</h2>
+          <p>Enter the basic information about your task.</p>
+        </div>
+
+        <div class="form-group full-width">
+          <label>Task Title <span>*</span></label>
+          <input type="text" formControlName="title" placeholder="Enter task title" [class.invalid]="isInvalid('title')" />
+          @if (isInvalid('title')) {
+            <small class="field-error">
+              @if (hasError('title', 'required')) { Title is required. }
+              @if (hasError('title', 'minlength')) { Title must be at least 3 characters. }
+            </small>
+          }
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Status</label>
+            <select formControlName="status">
+              <option value="TODO">TODO</option>
+              <option value="IN_PROGRESS">IN_PROGRESS</option>
+              <option value="COMPLETED">COMPLETED</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Priority</label>
+            <select formControlName="priority">
+              <option value="1">Low</option>
+              <option value="2">Medium</option>
+              <option value="3">High</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2: Time & Schedule -->
+      <div [class.step-hidden]="currentStep !== 1">
+        <div class="section-heading">
+          <h2>Time &amp; Schedule</h2>
+          <p>Set the time estimate and due date.</p>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Estimated Time (minutes)</label>
+            <input type="number" formControlName="estimated_time" [class.invalid]="isInvalid('estimated_time')" min="0" />
+            @if (isInvalid('estimated_time')) {
+              <small class="field-error">Estimated time cannot be negative.</small>
+            }
+          </div>
+
+          <div class="form-group">
+            <label>Actual Time (minutes)</label>
+            <input type="number" formControlName="actual_time" [class.invalid]="isInvalid('actual_time')" min="0" />
+            @if (isInvalid('actual_time')) {
+              <small class="field-error">Actual time cannot be negative.</small>
+            }
+          </div>
+
+          <div class="form-group full-width">
+            <label>Due Date <span>*</span></label>
+            <input type="date" formControlName="duedate" [class.invalid]="isInvalid('duedate')" />
+            @if (isInvalid('duedate')) {
+              <small class="field-error">Due date is required.</small>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3: Description -->
+      <div [class.step-hidden]="currentStep !== 2">
+        <div class="section-heading">
+          <h2>Description</h2>
+          <p>Add detailed information about your task.</p>
+        </div>
+
+        <div class="form-group full-width">
+          <label>Description <span>*</span></label>
+          <div class="editor-container" [class.invalid-editor]="isInvalid('description')">
+            <app-rich-text-editor
+              [content]="userForm.get('description')?.value || ''"
+              [editable]="true"
+              (contentChange)="onDescriptionChange($event)">
+            </app-rich-text-editor>
+          </div>
+          @if (isInvalid('description')) {
+            <small class="field-error">
+              @if (hasError('description', 'required')) { Description is required. }
+              @if (hasError('description', 'maxlength')) { Description must be under 5000 characters. }
+            </small>
+          }
+        </div>
+      </div>
+
+      <!-- STEP 4: Notes -->
+      <div [class.step-hidden]="currentStep !== 3">
+        <div class="section-heading">
+          <h2>Notes</h2>
+          <p>Add supporting notes related to this task.</p>
+        </div>
+
+        <div class="notes-container">
+          @for (n of notes; track n.id; let i = $index) {
+            <div class="note-card">
+              <div class="note-header">
+                <div>
+                  <span class="note-label">NOTE {{ i + 1 < 10 ? '0' + (i + 1) : i + 1 }}</span>
+                  <h3>{{ n.title }}</h3>
+                </div>
+                <button type="button" class="delete-note" (click)="removeNote(i)">×</button>
+              </div>
+
+              <div class="editor-container note-editor">
+                <app-rich-text-editor
+                  [content]="n.text || ''"
+                  [editable]="true"
+                  (contentChange)="onNoteChange(n, $event)">
+                </app-rich-text-editor>
+              </div>
+            </div>
+          }
+
+          <button type="button" class="add-note-btn" (click)="addNote()">
+            + Add Another Note
+          </button>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <footer class="form-footer">
+        <button type="button" class="reset-btn" (click)="currentStep === 0 ? reset() : back()">
+          {{ currentStep === 0 ? 'Reset' : 'Back' }}
+        </button>
+
+        <button type="button" class="create-btn" (click)="next()">
+          {{ currentStep === steps.length - 1 ? '+ Create Task' : 'Next' }}
+        </button>
+      </footer>
+
+    </form>
+  </div>
+
+</section>

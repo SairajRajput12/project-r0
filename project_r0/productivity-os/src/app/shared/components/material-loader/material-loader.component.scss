@@ -1,0 +1,48 @@
+:host {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  z-index: 9999;
+}
+
+.material-loader {
+  display: block;
+  animation: rotate 1.6s linear infinite;
+  filter: drop-shadow(0 8px 22px rgba(139, 92, 246, 0.35));
+}
+
+.material-loader .track {
+  stroke: rgba(255, 255, 255, 0.18);
+}
+
+.material-loader .indicator {
+  stroke-dasharray: 125.6;
+  stroke-dashoffset: 100;
+  transform-origin: center;
+  animation: dash 1.6s ease-in-out infinite;
+}
+
+@keyframes rotate {
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes dash {
+  0% {
+    stroke-dashoffset: 120;
+    transform: rotate(0deg);
+  }
+  50% {
+    stroke-dashoffset: 30;
+    transform: rotate(135deg);
+  }
+  100% {
+    stroke-dashoffset: 120;
+    transform: rotate(450deg);
+  }
+}

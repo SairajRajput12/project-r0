@@ -1,0 +1,139 @@
+ :host {
+  display: block;
+  width: 100%;
+  min-height: 100dvh;
+  color: #e8eaf2;
+  font-family: Inter, system-ui, sans-serif;
+
+  --glass-bg: rgba(255, 255, 255, 0.045);
+  --glass-border: rgba(255, 255, 255, 0.09);
+  --glass-hover: rgba(255, 255, 255, 0.075);
+  --text-primary: #f1f3fb;
+  --text-secondary: #9ba5bd;
+  --accent: #a78bfa;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.dashboard-shell {
+  display: flex;
+  width: 100%;
+  min-height: 100dvh;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  background:
+    linear-gradient(180deg, rgba(12, 14, 22, 0.22), rgba(8, 9, 17, 0.52)),
+    linear-gradient(135deg, rgba(111, 84, 177, 0.6), rgba(64, 118, 176, 0.3)),
+    url('https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1800&q=80') center/cover no-repeat;
+  overflow: hidden;
+}
+
+.page-content {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 100dvh;
+  overflow-x: auto;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 768px) {
+  .dashboard-shell {
+    flex-direction: column;
+    min-height: 100dvh;
+    max-width: 100%;
+    overflow: visible;
+  }
+
+  .page-content {
+    width: 100%;
+    min-height: 0;
+    overflow-x: auto;
+    overflow-y: auto;
+  }
+}
+
+
+.dashboard-shell {
+    display: flex;
+    min-height: 100vh;
+}
+
+.page-content {
+    flex: 1;
+    min-width: 0; /* flex child overflow (tables/grids) rokta hai */
+    padding: 24px;
+}
+
+.sidebar-toggle,
+.sidebar-backdrop {
+    display: none;
+}
+
+@media (max-width: 991.98px) {
+    .page-content {
+        padding: 16px;
+        padding-top: 64px; /* toggle button ke liye jagah */
+    }
+
+    .dashboard-sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 260px;
+        max-width: 85vw;
+        z-index: 1001;
+        transform: translateX(-100%);
+        transition: transform 0.25s ease;
+        overflow-y: auto;
+    }
+
+    .sidebar-open .dashboard-sidebar {
+        transform: translateX(0);
+    }
+
+    .sidebar-toggle {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 4px;
+        position: fixed;
+        top: 12px;
+        left: 12px;
+        z-index: 1002;
+        width: 40px;
+        height: 40px;
+        padding: 0 10px;
+        border: 0;
+        border-radius: 8px;
+        background: #fff;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+        cursor: pointer;
+    }
+
+    .sidebar-toggle span {
+        height: 2px;
+        background: #333;
+        border-radius: 1px;
+    }
+
+    .sidebar-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        background: rgba(0, 0, 0, 0.45);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s ease;
+    }
+
+    .sidebar-open .sidebar-backdrop {
+        opacity: 1;
+        pointer-events: auto;
+    }
+}

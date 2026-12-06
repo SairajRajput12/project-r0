@@ -1,0 +1,118 @@
+:host {
+    --bg-main: #0b0f17;
+    --bg-card: #242424;
+    --border-color: #2a374a;
+    --text-primary: #ffffff;
+    --text-secondary: #e19942;
+    --accent-orange: #f97316;
+    --accent-red: #ef4444;
+    --accent-green: #22c55e;
+    --accent-blue: #3b82f6;
+    --accent-purple: #8b5cf6;
+}
+.card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 24px;
+}
+
+
+/* Overdue Task List */
+.task-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.task-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+}
+
+.task-name {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text-primary);
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.dot.red { background-color: var(--accent-red); }
+.dot.orange { background-color: var(--accent-orange); }
+.dot.green { background-color: var(--accent-green); }
+
+.task-time {
+    font-size: 12px;
+}
+
+.task-time.red {
+    color: var(--accent-red);
+}
+
+
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.card-header h3 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.title-with-icon {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.view-all {
+    font-size: 13px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.view-all:hover {
+    color: var(--text-primary);
+}
+
+.title-with-icon mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    margin-right: 4px;
+}
+
+.text-red { color: var(--accent-red); }
+
+.more-overdue {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background-color: rgba(251, 176, 15, 0.12);
+    border: 1px dashed rgba(251, 176, 15, 0.35);
+    color: #fb0;
+    font-weight: 700;
+}
+
+.more-overdue .task-name {
+    color: #fb0;
+}

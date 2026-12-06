@@ -1,0 +1,43 @@
+<article class="panel overdue-panel">
+  <div class="panel-header">
+    <div>
+      <h2>{{ title }}</h2>
+      <p>{{ subtitle }}</p>
+    </div>
+    <a routerLink="/panel/tasks" class="text-link">View all</a>
+  </div>
+
+  <div class="task-list">
+    @for(item of displayItems; track item.taskId || item.task_id || $index) {
+      <a (click)="taskselection(item)" class="task-row task-row-link" [attr.aria-label]="isFocusGroup(item) ? (item.title || 'Task #' + item.taskId) : item.title">
+        <div class="task-status" [ngClass]="isFocusGroup(item) ? 'pending-dot' : (item.status === 'COMPLETED' ? 'pending-dot' : 'overdue-dot')"></div>
+
+        <div class="task-details">
+          <strong>{{ isFocusGroup(item) ? (item.title || 'Task #' + item.taskId) : item.title }}</strong>
+          <span>
+            @if (isFocusGroup(item)) {
+              {{ item.sessionsCount }} session{{ item.sessionsCount > 1 ? 's' : '' }} • {{ getLiveDuration(item) }}
+            } @else {
+              {{ formatDueDate(item.duedate) }}
+            }
+          </span>
+        </div>
+
+        @if(title !== 'Focus sessions'){
+          <span class="priority" [ngClass]="getPriority(item)">
+            {{ isFocusGroup(item) ? (getPriority(item) | titlecase) : (getPriority(item) || 'Low') }}
+          </span>
+        }
+        @else {
+          <span (click)="focusReact(item)" style="padding: 12px !important;border-radius: 12px !important;" class="btn-icon"><span class="play-icon"></span></span>
+        }
+      </a>
+    }
+    @empty {
+      <div class="empty-state" aria-live="polite">
+        <div class="empty-state-icon">✓</div>
+        <p>No {{ title.toLowerCase() }} right now</p>
+      </div>
+    }
+  </div>
+</article>

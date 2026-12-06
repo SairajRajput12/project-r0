@@ -1,0 +1,178 @@
+<div class="dashboard-container">
+    <div class="stats-container">
+        <div class="stat-card">
+            <div class="stat-title">Total Users</div>
+            <div class="stat-value">14</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-title">Completed</div>
+            <div class="stat-value">39</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-title">Total Tasks</div>
+            <div class="stat-value">42</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-title">Pending</div>
+            <div class="stat-value">3</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-title">Completion Rate</div>
+            <div class="stat-value">0.00%</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-title">Tasks Created per day</div>
+            <div class="stat-value">12</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-title">Tasks Ongoing</div>
+            <div class="stat-value">2</div>
+        </div>
+    </div>
+    <div class="user-graphs">
+    <div class="card">
+        <h1 class="card-title">Kindly review your reports</h1>
+        
+        <div class="filters">
+            <div class="bar-graph">
+                <div class="card-sub">Completed vs Pending tasks per month</div>
+                <canvas id="barChart"></canvas>
+            </div>
+            <div class="bar-graph">
+                <div class="card-sub">Time Estimated v/s actual time taken</div>
+                <canvas id="lineChart"></canvas>
+            </div>
+        </div>
+        <div class="filters">
+            <div class="card">
+                <div class="card-title">Task Priority Breakdown</div>
+                <div class="card-sub">Distribution across all 42 active tasks</div>
+
+                <div class="chart-body">
+                    <!-- Donut with center text -->
+                    <div class="donut-wrap">
+                    <canvas id="dognutChart"></canvas>
+                    <div class="donut-center">
+                        <div class="donut-val" id="centerVal">42</div>
+                        <div class="donut-label" id="centerLabel">Total Tasks</div>
+                    </div>
+                    </div>
+
+                    <!-- Legend with progress bars -->
+                    <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-dot" style="background:#f5a623"></div>
+                        <div class="legend-info">
+                        <div class="legend-name">🔴 High Priority</div>
+                        <div class="legend-bar-wrap">
+                            <div class="legend-bar" style="width:43%; background:#f5a623"></div>
+                        </div>
+                        </div>
+                        <div class="legend-right">
+                        <div class="legend-count">18</div>
+                        <div class="legend-pct">43%</div>
+                        </div>
+                    </div>
+
+                    <div class="legend-item">
+                        <div class="legend-dot" style="background:#63b3ed"></div>
+                        <div class="legend-info">
+                        <div class="legend-name">🟡 Medium</div>
+                        <div class="legend-bar-wrap">
+                            <div class="legend-bar" style="width:36%; background:#63b3ed"></div>
+                        </div>
+                        </div>
+                        <div class="legend-right">
+                        <div class="legend-count">15</div>
+                        <div class="legend-pct">36%</div>
+                        </div>
+                    </div>
+
+                    <div class="legend-item">
+                        <div class="legend-dot" style="background:#68d391"></div>
+                        <div class="legend-info">
+                        <div class="legend-name">🟢 Low</div>
+                        <div class="legend-bar-wrap">
+                            <div class="legend-bar" style="width:21%; background:#68d391"></div>
+                        </div>
+                        </div>
+                        <div class="legend-right">
+                        <div class="legend-count">9</div>
+                        <div class="legend-pct">21%</div>
+                        </div>
+                    </div>
+                    </div>
+                </div>
+
+                <!-- Bottom Stats -->
+                <div class="bottom-stats">
+                    <div class="bstat"><div class="bstat-val orange">12</div><div class="bstat-label">Overdue</div></div>
+                    <div class="bstat"><div class="bstat-val green">39</div><div class="bstat-label">Completed</div></div>
+                    <div class="bstat"><div class="bstat-val blue">3</div><div class="bstat-label">In Progress</div></div>
+                </div>
+            </div>
+            <!-- heatmap.component.html -->
+            <div class="card">
+                <div class="header">
+                    <div>
+                    <div class="card-title">Task Completion Heatmap</div>
+                    <div class="card-sub">Daily completions over the last 26 weeks</div>
+                    </div>
+                    <div class="total-badge">🔥 {{ total }} tasks this year</div>
+                </div>
+
+                <!-- Month Labels -->
+                <div class="month-labels">
+                    <div class="month-label" *ngFor="let m of monthLabels">{{ m }}</div>
+                </div>
+
+                <!-- Grid -->
+                <div class="heatmap-body">
+                    <div class="day-labels">
+                    <div class="day-label" *ngFor="let d of dayLabels">{{ d }}</div>
+                    </div>
+
+                    <div class="weeks-wrap">
+                    <div class="week-col" *ngFor="let week of grid">
+                        <div
+                        *ngFor="let cell of week"
+                        class="cell"
+                        [ngClass]="intensityClass(cell.intensity)"
+                        (mouseenter)="showTooltip(cell, $event)"
+                        (mousemove)="moveTooltip($event)"
+                        (mouseleave)="hideTooltip()">
+                        </div>
+                    </div>
+                    </div>
+                </div>
+
+                <!-- Footer -->
+                <div class="footer">
+                    <div class="scale-wrap">
+                    <span class="scale-label">Less</span>
+                    <div class="scale">
+                        <div *ngFor="let s of scale" class="scale-cell" [ngClass]="'i' + s"></div>
+                    </div>
+                    <span class="scale-label">More</span>
+                    </div>
+                    <div class="footer-stats">
+                    <div class="fstat"><div class="fstat-val">{{ streak }}d</div><div class="fstat-label">🔥 Streak</div></div>
+                    <div class="fstat"><div class="fstat-val">{{ bestDay }}</div><div class="fstat-label">Best Day</div></div>
+                    <div class="fstat"><div class="fstat-val">{{ dailyAvg }}</div><div class="fstat-label">Daily Avg</div></div>
+                    <div class="fstat"><div class="fstat-val">{{ activeDays }}</div><div class="fstat-label">Active Days</div></div>
+                    </div>
+                </div>
+                </div>
+
+                <!-- Global Tooltip -->
+                <div class="tooltip"
+                [style.display]="tooltip.visible ? 'block' : 'none'"
+                [style.left.px]="tooltip.x"
+                [style.top.px]="tooltip.y">
+                <div class="t-date">{{ tooltip.date }}</div>
+                <div class="t-val">{{ tooltip.value }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>

@@ -1,0 +1,438 @@
+<div class="notes-page">
+  <header class="notes-header">
+    <div>
+      <h1>My Notes</h1>
+      <p>Organize your thoughts and task-related knowledge.</p>
+    </div>
+
+    <div class="notes-header-actions">
+      <!-- Custom task dropdown with search + date filter -->
+      <div class="notes-task-dropdown-wrap" (clickOutside)="showTaskDropdown = false">
+        <button
+          class="notes-task-trigger"
+          [class.active]="taskId"
+          type="button"
+          (click)="showTaskDropdown = !showTaskDropdown"
+        >
+          <span class="notes-task-trigger-label">Filter by task</span>
+          <span class="notes-task-trigger-value">{{ currentTaskLabel }}</span>
+          <span class="notes-task-caret">▾</span>
+          @if (taskId) {
+            <span class="notes-task-clear"
+              (click)="$event.stopPropagation(); clearTaskFilter()">✕</span>
+          }
+        </button>
+
+        @if (showTaskDropdown) {
+          <div class="notes-task-dropdown">
+
+            <!-- Search inside dropdown -->
+            <div class="notes-task-search">
+              <span>🔍</span>
+              <input
+                type="text"
+                placeholder="Search tasks..."
+                [(ngModel)]="taskSearchQuery"
+                (input)="filterTasks()"
+                (click)="$event.stopPropagation()"
+              />
+              @if (taskSearchQuery) {
+                <span class="clear-x" (click)="taskSearchQuery = ''; filterTasks()">✕</span>
+              }
+            </div>
+
+            <!-- Date range filter inside dropdown -->
+            <div class="notes-task-date-wrap" (clickOutside)="showTaskDatePicker = false">
+              <button
+                class="notes-task-date-btn"
+                [class.active]="taskFromDate || taskToDate"
+                type="button"
+                (click)="$event.stopPropagation(); showTaskDatePicker = !showTaskDatePicker"
+              >
+                <span>📅</span>
+                {{ taskDateRangeDisplay }}
+                <span class="notes-date-caret">▾</span>
+                @if (taskFromDate || taskToDate) {
+                  <span class="clear-x"
+                    (click)="$event.stopPropagation(); clearTaskDateRange()">✕</span>
+                }
+              </button>
+
+              @if (showTaskDatePicker) {
+                <div class="notes-task-date-dropdown">
+                  <div class="notes-date-presets">
+                    @for (r of taskQuickRanges; track r.label) {
+                      <button type="button" (click)="r.fn()">{{ r.label }}</button>
+                    }
+                  </div>
+                  <div class="notes-date-divider">or custom range</div>
+                  <div class="notes-date-inputs">
+                    <div class="notes-date-field">
+                      <label>From</label>
+                      <input type="date" [(ngModel)]="taskFromDate"
+                        (change)="onTaskDateChange()" />
+                    </div>
+                    <div class="notes-date-field">
+                      <label>To</label>
+                      <input type="date" [(ngModel)]="taskToDate"
+                        (change)="onTaskDateChange()" />
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+
+            <!-- Task list -->
+            <div class="notes-task-list">
+              <!-- All Notes option -->
+              <button
+                class="notes-task-option"
+                [class.selected]="!taskId"
+                type="button"
+                (click)="clearTaskFilter()"
+              >
+                <span class="task-opt-dot all"></span>
+                <span>All Notes</span>
+                <span class="task-opt-count">{{ totalItems }}</span>
+              </button>
+
+              @if (filteredTasks.length) {
+                @for (task of filteredTasks; track task.task_id) {
+                  <button
+                    class="notes-task-option"
+                    [class.selected]="taskId === task.task_id"
+                    type="button"
+                    (click)="selectTask(task)"
+                  >
+                    <span class="task-opt-dot"></span>
+                    <span class="task-opt-title">{{ task.title }}</span>
+                    @if (task.duedate) {
+                      <span class="task-opt-date">
+                        {{ fmtDateShort(task.duedate) }}
+                      </span>
+                    }
+                  </button>
+                }
+              } @else {
+                <div class="notes-task-empty">No tasks match</div>
+              }
+            </div>
+
+          </div>
+        }
+      </div>
+
+      <!-- Notes date range (unchanged) -->
+      <div class="notes-date-range" (clickOutside)="showDatePicker = false">
+        <button class="notes-date-btn" [class.active]="fromDate || toDate"
+          type="button" (click)="showDatePicker = !showDatePicker">
+          <span>📅</span>
+          {{ dateRangeDisplay }}
+          <span class="notes-date-caret">▾</span>
+          @if (fromDate || toDate) {
+            <span class="notes-date-clear"
+              (click)="$event.stopPropagation(); clearDateRange()">✕</span>
+          }
+        </button>
+        @if (showDatePicker) {
+          <div class="notes-date-dropdown">
+            <div class="notes-date-presets">
+              @for (range of quickRanges; track range.label) {
+                <button type="button" (click)="range.fn()">{{ range.label }}</button>
+              }
+            </div>
+            <div class="notes-date-divider">or custom range</div>
+            <div class="notes-date-inputs">
+              <div class="notes-date-field">
+                <label>From</label>
+                <input type="date" [(ngModel)]="fromDate" (change)="onCustomDateChange()" />
+              </div>
+              <div class="notes-date-field">
+                <label>To</label>
+                <input type="date" [(ngModel)]="toDate" (change)="onCustomDateChange()" />
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+
+      <button class="primary-btn" type="button" (click)="openCreateModal()">
+        ＋ New Note
+      </button>
+    </div>
+  </header>
+
+  <div class="notes-layout">
+
+    <!-- Notes List -->
+    <section class="notes-list">
+      <div class="list-header">
+         <div>
+          <h2>{{ listHeading }}</h2>
+          <p>{{ totalItems }} notes available</p>
+        </div>
+      </div>
+
+      <!-- Search -->
+      <div class="notes-search-box">
+        <span>🔍</span>
+        <input type="text" placeholder="Search notes..."
+          [(ngModel)]="searchQuery" (input)="onSearch()" />
+        @if (searchQuery) {
+          <span class="notes-search-clear" (click)="clearSearch()">✕</span>
+        }
+      </div>
+
+      @if (isLoading) {
+          <div class="notes-list-container" aria-busy="true" aria-label="Loading notes">
+            @for (i of [1, 2, 3, 4, 5]; track i) {
+              <div class="note-card note-card--skeleton">
+                <div class="note-card-top">
+                  <span class="sk sk-date"></span>
+                  <span class="sk sk-dot"></span>
+                </div>
+                <span class="sk sk-title"></span>
+                <span class="sk sk-line"></span>
+                <span class="sk sk-line short"></span>
+                <div class="note-footer">
+                  <span class="sk sk-pill"></span>
+                </div>
+              </div>
+            }
+          </div>
+      } @else {
+        @if (notes.length) {
+          <div class="notes-list-container">
+            @for (note of notes; track note.id) {
+              <div class="note-card" [class.selected]="selectedNote?.id === note.id"
+                (click)="selectNote(note)">
+                <div class="note-card-top">
+                  <span class="note-date">{{ fmtDate(note.created_at) }}</span>
+                  <!-- ⋮ menu -->
+                  <div class="note-menu-wrap" (click)="$event.stopPropagation()">
+                    <button class="note-menu-btn" type="button"
+                      (click)="toggleNoteMenu(note)">⋮</button>
+                    @if (activeMenuNoteId === note.id) {
+                      <div class="note-menu-dropdown">
+                        <button type="button" (click)="startRename(note)">✏️ Rename</button>
+                        <button type="button" (click)="duplicateNote(note)">📋 Duplicate</button>
+                        <button type="button" class="danger" (click)="deleteNote(note)">🗑 Delete</button>
+                      </div>
+                    }
+                  </div>
+                </div>
+                <h3>{{ note.title }}</h3>
+                <p>{{ note.plainContent }}</p>
+                <div class="note-footer">
+                  <span class="task-label">{{ getTaskTitle(note.task_id) }}</span>
+                </div>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="empty-state">
+            <p>No notes found.</p>
+            <button class="primary-btn" type="button" (click)="openCreateModal()">
+              Create your first note
+            </button>
+          </div>
+        }
+      }
+
+      @if (totalPages > 1) {
+        <div class="pagination">
+          <button type="button" [disabled]="currentPage === 1"
+            (click)="goToPage(currentPage - 1)">‹</button>
+          <span>{{ currentPage }} / {{ totalPages }}</span>
+          <button type="button" [disabled]="currentPage === totalPages"
+            (click)="goToPage(currentPage + 1)">›</button>
+        </div>
+      }
+    </section>
+
+    <!-- Editor -->
+    <main class="note-editor">
+      @if (selectedNote) {
+
+        <!-- Editor title — replace the existing editor-header title block -->
+        <div class="editor-header">
+          <div class="editor-title-wrap">
+
+            @if (isTitleEditing) {
+              <div class="note-title-edit-wrap">
+                <input
+                  class="note-title-edit-input"
+                  type="text"
+                  [(ngModel)]="titleEditValue"
+                  (blur)="confirmTitleEdit()"
+                  (keydown.enter)="confirmTitleEdit()"
+                  (keydown.escape)="cancelTitleEdit()"
+                  maxlength="120"
+                />
+                <span class="title-char-count">
+                  {{ titleEditValue.length }}/120
+                </span>
+              </div>
+            } @else {
+              <div class="note-title-display" (click)="startTitleEdit()">
+                <h2 class="editor-title">{{ selectedNote.title }}</h2>
+                <span class="title-edit-hint">
+                  @if (isTitleSaving) {
+                    <span class="title-saving">saving…</span>
+                  } @else {
+                    ✏️ click to edit
+                  }
+                </span>
+              </div>
+            }
+
+            <div class="editor-meta">
+              <span class="saved-indicator" [ngClass]="saveStateClass">
+                {{ saveStateLabel }}
+              </span>
+              <span>Last edited {{ selectedNoteDate }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="linked-task">
+          <div class="linked-task-info">
+            <span class="link-icon">✓</span>
+            <div>
+              <small>LINKED TASK</small>
+              <strong>{{ linkedTaskTitle }}</strong>
+            </div>
+          </div>
+        </div>
+
+        <app-rich-text-editor
+          [content]="selectedNoteContent"
+          [editable]="true"
+          (contentChange)="onContentChange($event)">
+        </app-rich-text-editor>
+
+        <footer class="editor-footer">
+          <div>
+            <button class="secondary-btn" type="button"
+              [disabled]="!isDirty" (click)="discardChanges()">Discard</button>
+            <button class="primary-btn" type="button"
+              [disabled]="!isDirty || saveState === 'saving'" (click)="saveNote()">
+              {{ saveState === 'saving' ? 'Saving…' : 'Save Changes' }}
+            </button>
+          </div>
+        </footer>
+
+      } @else {
+        <div class="empty-editor">
+          <div class="empty-editor-inner">
+            <svg class="empty-svg" viewBox="0 0 200 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Background glow -->
+              <ellipse cx="100" cy="130" rx="60" ry="10" fill="rgba(168,121,255,0.08)"/>
+
+              <!-- Notebook base -->
+              <rect x="45" y="25" width="110" height="95" rx="10" fill="#1e1b30" stroke="#3b3260" stroke-width="1.5"/>
+
+              <!-- Notebook spine -->
+              <rect x="45" y="25" width="18" height="95" rx="10" fill="#252140" stroke="#3b3260" stroke-width="1.5"/>
+              <rect x="45" y="25" width="18" height="95" rx="6" fill="#2a2448"/>
+
+              <!-- Spiral rings -->
+              <circle cx="54" cy="48"  r="4" fill="none" stroke="#4a4070" stroke-width="1.5"/>
+              <circle cx="54" cy="64"  r="4" fill="none" stroke="#4a4070" stroke-width="1.5"/>
+              <circle cx="54" cy="80"  r="4" fill="none" stroke="#4a4070" stroke-width="1.5"/>
+              <circle cx="54" cy="96"  r="4" fill="none" stroke="#4a4070" stroke-width="1.5"/>
+
+              <!-- Lines on page -->
+              <rect x="74" y="42" width="65" height="4" rx="2" fill="#2e2850"/>
+              <rect x="74" y="54" width="50" height="4" rx="2" fill="#2e2850"/>
+              <rect x="74" y="66" width="58" height="4" rx="2" fill="#2e2850"/>
+              <rect x="74" y="78" width="40" height="4" rx="2" fill="#2e2850"/>
+              <rect x="74" y="90" width="52" height="4" rx="2" fill="#2e2850"/>
+
+              <!-- Floating pencil -->
+              <g transform="translate(118, 18) rotate(35)">
+                <rect x="0" y="0" width="8" height="38" rx="2" fill="#a879ff"/>
+                <rect x="0" y="0" width="8" height="8"  rx="2" fill="#c9a7ff"/>
+                <polygon points="0,38 8,38 4,48" fill="#f4d4a0"/>
+                <polygon points="2,44 6,44 4,48" fill="#e8956a"/>
+              </g>
+
+              <!-- Sparkles -->
+              <g fill="#a879ff" opacity="0.7">
+                <circle cx="38"  cy="22" r="2"/>
+                <circle cx="162" cy="40" r="1.5"/>
+                <circle cx="148" cy="18" r="1"/>
+                <circle cx="30"  cy="60" r="1.5"/>
+              </g>
+
+              <!-- Star sparkle top right -->
+              <g transform="translate(155, 22)" fill="#c9a7ff" opacity="0.6">
+                <polygon points="4,0 5,3 8,4 5,5 4,8 3,5 0,4 3,3"/>
+              </g>
+
+              <!-- Question mark circle -->
+              <circle cx="100" cy="148" r="0" fill="none"/>
+            </svg>
+
+            <h3>No note selected</h3>
+            <p>Pick a note from the list or create a new one to start writing.</p>
+
+            <button class="empty-new-btn" type="button" (click)="openCreateModal()">
+              ＋ New Note
+            </button>
+          </div>
+        </div>
+      }
+    </main>
+
+  </div>
+
+  <!-- Create Note Modal -->
+  @if (showCreateModal) {
+    <div class="modal-overlay" (click)="closeCreateModal()">
+      <div class="modal create-note-modal" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3>New Note</h3>
+          <button class="icon-btn" type="button" (click)="closeCreateModal()">✕</button>
+        </div>
+
+        <div class="create-note-editor-wrap">
+          <app-rich-text-editor
+            [content]="newNoteContent"
+            [editable]="true"
+            (contentChange)="newNoteContent = $event">
+          </app-rich-text-editor>
+        </div>
+
+        <div class="modal-actions">
+          <button class="secondary-btn" type="button" (click)="closeCreateModal()">Cancel</button>
+          <button class="primary-btn" type="button"
+            [disabled]="!newNoteContent || isCreating || !stripHtml(newNoteContent).trim()"
+            (click)="createNote()">
+            {{ isCreating ? 'Creating…' : 'Create' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Confirm Delete Modal -->
+  @if (showDeleteConfirm) {
+    <div class="modal-overlay" (click)="showDeleteConfirm = false">
+      <div class="modal" (click)="$event.stopPropagation()">
+        <h3>Delete Note</h3>
+        <p>Are you sure you want to delete
+          <strong>{{ noteToDelete?.title }}</strong>? This cannot be undone.
+        </p>
+        <div class="modal-actions">
+          <button class="secondary-btn" type="button"
+            (click)="showDeleteConfirm = false">Cancel</button>
+          <button class="danger-btn-solid" type="button"
+            [disabled]="isDeleting" (click)="confirmDelete()">
+            {{ isDeleting ? 'Deleting…' : 'Delete' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

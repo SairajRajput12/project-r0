@@ -1,0 +1,70 @@
+<div class="card">
+  <div class="card-head">
+    <div class="card-title">Task Priority Breakdown</div>
+    <select
+      class="filter-select"
+      [(ngModel)]="selectedFilter"
+      (ngModelChange)="onFilterChange($event)">
+      @for(opt of filterOptions; track opt){
+        <option [value]="opt">{{ opt }}</option>
+      }
+    </select>
+  </div>
+
+  @if(totalTasks > 0){
+    <div class="donut-wrap">
+
+      <!-- Donut SVG -->
+      <div class="donut-container">
+        <svg width="140" height="140" viewBox="0 0 120 120">
+          <!-- Background track -->
+          <circle cx="60" cy="60" r="45"
+            fill="none" stroke="#2a2a2a" stroke-width="18"/>
+
+          <!-- ✅ Segments -->
+          @for(item of priorities; track item.label; let i = $index){
+            @if(item.count > 0){
+              <circle
+                cx="60" cy="60" r="45"
+                fill="none"
+                [attr.stroke]="item.color"
+                stroke-width="18"
+                [attr.stroke-dasharray]="getDash(item.pct)"
+                [attr.stroke-dashoffset]="getOffset(i)"
+                transform="rotate(-90 60 60)"
+                stroke-linecap="butt"/>
+            }
+          }
+        </svg>
+
+        <!-- Center text -->
+        <div class="donut-center">
+          <div class="donut-num">{{ totalTasks }}</div>
+          <div class="donut-lbl">Total Tasks</div>
+        </div>
+      </div>
+
+      <!-- Legend -->
+      <div class="legend">
+        @for(item of priorities; track item.label){
+          <div class="legend-item">
+            <div class="legend-left">
+              <div class="legend-dot" [style.background]="item.color"></div>
+              <span class="legend-label">{{ item.label }}</span>
+            </div>
+            <div class="legend-right">
+              {{ item.count }}
+              <span class="legend-pct">({{ item.pct }}%)</span>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+
+  } @else {
+    <div class="empty-state">
+      <div class="empty-icon">📭</div>
+      <div class="empty-text">No task data available</div>
+    </div>
+  }
+</div>

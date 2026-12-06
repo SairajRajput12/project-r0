@@ -27,6 +27,7 @@
               }
             ],
             "styles": [
+              "src/custom-theme.scss",
               "src/styles.css"
             ],
             "scripts": []
@@ -94,6 +95,6 @@
     }
   },
   "cli": {
-    "analytics": false
+    "analytics": "7160352c-7e72-4d9e-b994-eac0a5e5258d"
   }
 }

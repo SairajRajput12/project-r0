@@ -1,0 +1,38 @@
+:host {
+  display: block;
+  width: 100%;
+  height: 100%; 
+}
+
+.bar-graph {
+  background: #222;
+  border: 1px solid #2e2e2e;
+  border-radius: 12px;
+  padding: 14px;
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  /* Ensure container doesn't exceed screen width */
+  max-width: 100%; 
+  justify-content: center !important;
+  min-height: 100%;
+}
+
+.bar-graph::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, #f5a623, #ff6b35, transparent);
+  border-radius: 12px 12px 0 0;
+}
+
+/* Updated styles for canvas */
+canvas {
+  display: block;
+  width: 100% !important;
+  /* Replace fixed height with aspect-ratio for responsiveness */
+  height: auto !important;
+  aspect-ratio: 2 / 1; /* Adjust the ratio (width/height) to match your design */
+  min-height: 150px;   /* Optional: set a floor so it doesn't get too small */
+  justify-content: center;
+}

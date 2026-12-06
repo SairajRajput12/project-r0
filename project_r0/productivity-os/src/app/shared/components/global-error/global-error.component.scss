@@ -1,0 +1,103 @@
+.error-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  font-family: 'Inter', -apple-system, sans-serif;
+  background:
+    radial-gradient(circle at 15% 8%, rgba(139, 92, 246, 0.30), transparent 42%),
+    radial-gradient(circle at 88% 82%, rgba(56, 189, 248, 0.22), transparent 45%),
+    linear-gradient(180deg, rgba(8, 10, 22, 0.55) 0%, rgba(8, 10, 22, 0.35) 35%, rgba(5, 7, 16, 0.8) 100%),
+    url('https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?q=80&w=2400&auto=format&fit=crop')
+      center/cover no-repeat fixed;
+}
+
+.error-card {
+  width: 100%;
+  max-width: 420px;
+  text-align: center;
+  padding: 40px 32px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #F6F5F9;
+}
+
+.error-code {
+  font-family: 'Space Mono', ui-monospace, monospace;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: rgba(180, 155, 251, 0.9);
+  margin-bottom: 14px;
+}
+
+.error-icon {
+  width: 46px;
+  height: 46px;
+  margin: 0 auto 18px;
+  color: #B49BFB;
+  padding: 12px;
+  border-radius: 50%;
+  background: rgba(139, 92, 246, 0.16);
+  box-sizing: content-box;
+}
+
+.error-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.error-message {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: rgba(246, 245, 249, 0.62);
+  margin: 0 0 26px;
+}
+
+.error-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.btn {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 10px 20px;
+  border-radius: 999px;
+  cursor: pointer;
+  text-decoration: none;
+  border: 1px solid transparent;
+}
+
+.btn.primary {
+  background: linear-gradient(135deg, #8B5CF6, #6D3FE0);
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(139, 92, 246, 0.35);
+}
+
+.btn.primary:hover {
+  opacity: 0.92;
+}
+
+.btn.ghost {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #F6F5F9;
+}
+
+.btn.ghost:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+@media (max-width: 480px) {
+  .error-card {
+    padding: 32px 22px;
+  }
+}
